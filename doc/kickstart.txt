@@ -1,24 +1,24 @@
 ================================================================================
-INTRODUCTION                                                  *kickstart.nvim*
+はじめに                                                      *kickstart.nvim*
 
-Kickstart.nvim is a project to help you get started on your neovim journey.
+Kickstart.nvim は Neovim の旅をはじめるための手助けをするプロジェクトです。
 
                                                             *kickstart-is-not*
-It is not:
-- Complete framework for every plugin under the sun
-- Place to add every plugin that could ever be useful
+「ない」もの:
+- すべてのプラグインを網羅した完全なフレームワーク
+- あらゆる便利なプラグインを追加する場所
 
                                                                 *kickstart-is*
-It is:
-- Somewhere that has a good start for the most common "IDE" type features:
-    - autocompletion
-    - goto-definition
-    - find references
-    - fuzzy finding
-    - and hinting at what more can be done :)
-- A place to _kickstart_ your journey.
-    - You should fork this project and use/modify it so that it matches your
-      style and preferences. If you don't want to do that, there are probably
-      other projects that would fit much better for you (and that's great!)!
+「ある」もの:
+- 一般的な「IDE」型機能の良いスタート地点:
+    - 自動補完
+    - 定義へジャンプ
+    - 参照を検索
+    - ファジー検索
+    - その他に何ができるかのヒント :)
+- あなたの Neovim 関数を「キックスタート」させる場所。
+    - このプロジェクトをフォークして、あなたのスタイルと好みに合わせて
+      使用・修正すべきです。そうしたくない場合は、おそらく他のプロジェクト
+      があなたにぴったり合うでしょう（それは素晴らしい！）！
 
  vim:tw=78:ts=8:ft=help:norl:
