@@ -224,9 +224,16 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
+  -- lazy-lock.jsonのコミットハッシュに固定（個人用リポジトリのため、予測可能な動作を優先）
+  local lazyhash = '306a05526ada86a7b30af95c5cc81ffba93fef97' -- lazy-lock.jsonから
   local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
   if vim.v.shell_error ~= 0 then
     error('Error cloning lazy.nvim:\n' .. out)
+  end
+  -- 特定のコミットにチェックアウト
+  vim.fn.system { 'git', '-C', lazypath, 'checkout', lazyhash }
+  if vim.v.shell_error ~= 0 then
+    vim.notify('Warning: Failed to checkout lazy.nvim to specific commit', vim.log.levels.WARN)
   end
 end
 
@@ -940,22 +947,32 @@ require('lazy').setup({
   },
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    lazy = false, -- nvim-treesitter does not support lazy-loading
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
+    config = function()
+      -- パーサーのインストール（非同期）
+      require('nvim-treesitter').install { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+
+      -- ハイライトとインデントを有効化（FileType autocmdで設定）
+      vim.api.nvim_create_autocmd('FileType', {
+        callback = function()
+          -- treesitterが対応している場合にハイライトを有効化
+          pcall(vim.treesitter.start)
+        end,
+      })
+
+      -- インデント設定（rubyを除外）
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = '*',
+        callback = function(args)
+          local ft = args.match
+          if ft ~= 'ruby' then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
+    end,
     -- There are additional nvim-treesitter modules that you can use to interact
     -- with nvim-treesitter. You should go explore a few and see what interests you:
     --
