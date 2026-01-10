@@ -44,6 +44,17 @@ NeovimをVSCodeのようなIDEとして使用します。
 
 このスクリプトを実行すると、あなたの環境にインストールされている依存パッケージとそのバージョンを確認できます。
 
+## 📚 設定ドキュメント
+
+設定の詳細やカスタマイズ方法については、[notes/](notes/) フォルダの参考資料を参照してください：
+
+- **[notes/README.md](notes/README.md)** - ノート全体のインデックス
+- **[notes/config-reference.md](notes/config-reference.md)** - 設定構造・プラグイン・キーマップの詳細ガイド
+- **[notes/VERSIONS.md](notes/VERSIONS.md)** - プラグインバージョン履歴とスナップショット
+- **[notes/records/INDEX.md](notes/records/INDEX.md)** - 設定変更記録一覧
+
+---
+
 ## はじめに
 
 このNeovim設定の特徴:
