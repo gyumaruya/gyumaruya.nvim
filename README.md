@@ -2,8 +2,14 @@
 
 NeovimをVSCodeのようなIDEとして使用します。  
 
-このプロジェクトは kickstart.nvim をフォークしたものです。
+このプロジェクトは [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) をフォークしたものです。
 利用開始時点の状況でバージョンアップや日本語ローカライズと一部メンテナンスを加えています。
+
+## ライセンス
+
+このプロジェクトはMITライセンスの下で公開されています。詳細は [LICENSE.md](LICENSE.md) を参照してください。
+
+**ベースプロジェクト:** [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (MIT License)
 
 ## 必要要件
 
