@@ -1,77 +1,113 @@
 # kickstart.nvim
 
-## Introduction
+NeovimをVSCodeのようなIDEとして使用します。  
 
-A starting point for Neovim that is:
+このプロジェクトは kickstart.nvim をフォークしたものです。
+利用開始時点の状況でバージョンアップや日本語ローカライズと一部メンテナンスを加えています。
 
-* Small
-* Single-file
-* Completely Documented
+## 必要要件
 
-**NOT** a Neovim distribution, but instead a starting point for your configuration.
+- Neovim 0.11.0 以降
 
-## Installation
+## 動作確認済み環境
 
-### Install Neovim
+以下は開発者の環境で動作確認済みです。依存パッケージのチェックには `./scripts/check-dependencies.sh` を実行してください。
 
-Kickstart.nvim targets *only* the latest
-['stable'](https://github.com/neovim/neovim/releases/tag/stable) and latest
-['nightly'](https://github.com/neovim/neovim/releases/tag/nightly) of Neovim.
-If you are experiencing issues, please make sure you have the latest versions.
+| ツール | インストール状況 | バージョン |
+| :--- | :---: | :--- |
+| git | ✅ | git version 2.51.1 |
+| make | ✅ | GNU Make 3.81 |
+| unzip | ✅ | UnZip 6.00 |
+| gcc | ✅ | Apple clang version 17.0.0 (clang-1700.3.19.1) |
+| ripgrep | ✅ | ripgrep 15.1.0 |
+| fd | ✅ | fd 10.3.0 |
+| Clipboard tool | ✅ | pbcopy/pbpaste (macOS built-in) |
+| npm | ✅ | v11.6.0 |
+| go | ⚠️ | (Go開発時に必要) |
+| tree-sitter CLI | ✅ | tree-sitter 0.26.3 |
+| Neovim | ✅ | NVIM v0.11.5 |
 
-### Install External Dependencies
+**実行環境:** macOS (Darwin arm64)  
+**確認日:** 2026年01月10日
 
-External Requirements:
-- Basic utils: `git`, `make`, `unzip`, C Compiler (`gcc`)
+### 依存パッケージチェックスクリプト
+
+```bash
+./scripts/check-dependencies.sh
+```
+
+このスクリプトを実行すると、あなたの環境にインストールされている依存パッケージとそのバージョンを確認できます。
+
+## はじめに
+
+このNeovim設定の特徴:
+
+* シンプル
+* 単一ファイル構成
+* 完全にドキュメント化されている
+
+Neovimディストリビューションでは**ありません**。あなた自身の設定のスタート地点です。
+
+## インストール
+
+### Neovimのインストール
+
+Kickstart.nvimは最新の['stable'](https://github.com/neovim/neovim/releases/tag/stable)版と
+['nightly'](https://github.com/neovim/neovim/releases/tag/nightly)版**のみ**をサポートしています。
+問題が発生した場合は、最新バージョンを使用していることを確認してください。
+
+### 外部依存パッケージのインストール
+
+必要なパッケージ:
+- 基本ツール: `git`, `make`, `unzip`, Cコンパイラ (`gcc`)
 - [ripgrep](https://github.com/BurntSushi/ripgrep#installation),
   [fd-find](https://github.com/sharkdp/fd#installation)
-- Clipboard tool (xclip/xsel/win32yank or other depending on the platform)
-- A [Nerd Font](https://www.nerdfonts.com/): optional, provides various icons
-  - if you have it set `vim.g.have_nerd_font` in `init.lua` to true
-- Emoji fonts (Ubuntu only, and only if you want emoji!) `sudo apt install fonts-noto-color-emoji`
-- Language Setup:
-  - If you want to write Typescript, you need `npm`
-  - If you want to write Golang, you will need `go`
-  - etc.
+- クリップボードツール (xclip/xsel/win32yank など、プラットフォームに依存)
+- [Nerd Font](https://www.nerdfonts.com/): オプション、各種アイコンを表示するために使用
+  - インストール済みの場合は `init.lua` で `vim.g.have_nerd_font` を true に設定
+- 絵文字フォント (Ubuntuのみ、絵文字が必要な場合) `sudo apt install fonts-noto-color-emoji`
+- 言語別セットアップ:
+  - TypeScriptを書く場合: `npm` が必要
+  - Golangを書く場合: `go` が必要
+  - など
 
 > [!NOTE]
-> See [Install Recipes](#Install-Recipes) for additional Windows and Linux specific notes
-> and quick install snippets
+> WindowsとLinux固有の注意事項とクイックインストールスニペットは
+> [インストールレシピ](#Install-Recipes) を参照してください
 
-### Install Kickstart
+### Kickstartのインストール
 
 > [!NOTE]
-> [Backup](#FAQ) your previous configuration (if any exists)
+> 既存の設定がある場合は[バックアップ](#FAQ)してください
 
-Neovim's configurations are located under the following paths, depending on your OS:
+Neovimの設定ファイルは、OSによって以下のパスに配置されます:
 
-| OS | PATH |
+| OS | パス |
 | :- | :--- |
 | Linux, MacOS | `$XDG_CONFIG_HOME/nvim`, `~/.config/nvim` |
 | Windows (cmd)| `%localappdata%\nvim\` |
 | Windows (powershell)| `$env:LOCALAPPDATA\nvim\` |
 
-#### Recommended Step
+#### 推奨手順
 
-[Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo) this repo
-so that you have your own copy that you can modify, then install by cloning the
-fork to your machine using one of the commands below, depending on your OS.
-
-> [!NOTE]
-> Your fork's URL will be something like this:
-> `https://github.com/<your_github_username>/kickstart.nvim.git`
-
-You likely want to remove `lazy-lock.json` from your fork's `.gitignore` file
-too - it's ignored in the kickstart repo to make maintenance easier, but it's
-[recommended to track it in version control](https://lazy.folke.io/usage/lockfile).
-
-#### Clone kickstart.nvim
+このリポジトリを[フォーク](https://docs.github.com/ja/get-started/quickstart/fork-a-repo)して、
+自分のコピーを作成してください。その後、OSに応じて以下のコマンドでフォークをクローンします。
 
 > [!NOTE]
-> If following the recommended step above (i.e., forking the repo), replace
-> `nvim-lua` with `<your_github_username>` in the commands below
+> フォークのURLは次のようになります:
+> `https://github.com/<あなたのGitHubユーザー名>/kickstart.nvim.git`
 
-<details><summary> Linux and Mac </summary>
+フォークの `.gitignore` ファイルから `lazy-lock.json` を削除することをお勧めします。
+このファイルはkickstartリポジトリではメンテナンスを容易にするために無視されていますが、
+[バージョン管理で追跡することが推奨されています](https://lazy.folke.io/usage/lockfile)。
+
+#### kickstart.nvimをクローン
+
+> [!NOTE]
+> 上記の推奨手順に従う場合（リポジトリをフォークした場合）、
+> 以下のコマンドの `nvim-lua` を `<あなたのGitHubユーザー名>` に置き換えてください
+
+<details><summary> LinuxとMac </summary>
 
 ```sh
 git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
@@ -95,95 +131,118 @@ git clone https://github.com/nvim-lua/kickstart.nvim.git "${env:LOCALAPPDATA}\nv
 
 </details>
 
-### Post Installation
+### インストール後
 
-Start Neovim
+Neovimを起動します:
 
 ```sh
 nvim
 ```
 
-That's it! Lazy will install all the plugins you have. Use `:Lazy` to view
-the current plugin status. Hit `q` to close the window.
+以上です！Lazyがすべてのプラグインをインストールします。`:Lazy` コマンドで
+現在のプラグインステータスを確認できます。`q` キーでウィンドウを閉じます。
 
-#### Read The Friendly Documentation
+#### ドキュメントを読む
 
-Read through the `init.lua` file in your configuration folder for more
-information about extending and exploring Neovim. That also includes
-examples of adding popularly requested plugins.
+設定フォルダ内の `init.lua` ファイルを読んで、Neovimの拡張と探索に関する
+詳細情報を確認してください。人気のあるプラグインを追加する例も含まれています。
 
 > [!NOTE]
-> For more information about a particular plugin check its repository's documentation.
+> 特定のプラグインの詳細については、そのリポジトリのドキュメントを確認してください。
 
 
-### Getting Started
+### はじめ方
 
-[The Only Video You Need to Get Started with Neovim](https://youtu.be/m8C0Cq9Uv9o)
+[Neovimを始めるために必要な唯一のビデオ（英語）](https://youtu.be/m8C0Cq9Uv9o)
 
-### FAQ
+### よくある質問
 
-* What should I do if I already have a pre-existing Neovim configuration?
-  * You should back it up and then delete all associated files.
-  * This includes your existing init.lua and the Neovim files in `~/.local`
-    which can be deleted with `rm -rf ~/.local/share/nvim/`
-* Can I keep my existing configuration in parallel to kickstart?
-  * Yes! You can use [NVIM_APPNAME](https://neovim.io/doc/user/starting.html#%24NVIM_APPNAME)`=nvim-NAME`
-    to maintain multiple configurations. For example, you can install the kickstart
-    configuration in `~/.config/nvim-kickstart` and create an alias:
+* 既存のNeovim設定がある場合、どうすればいいですか？
+  * バックアップしてから、関連するすべてのファイルを削除する必要があります。
+  * これには既存の init.lua と `~/.local` 内のNeovimファイルが含まれます。
+    `rm -rf ~/.local/share/nvim/` で削除できます。
+* 既存の設定をkickstartと並行して保持できますか？
+  * はい！[NVIM_APPNAME](https://neovim.io/doc/user/starting.html#%24NVIM_APPNAME)`=nvim-NAME`
+    を使用して複数の設定を管理できます。例えば、kickstart設定を
+    `~/.config/nvim-kickstart` にインストールしてエイリアスを作成できます：
     ```
     alias nvim-kickstart='NVIM_APPNAME="nvim-kickstart" nvim'
     ```
-    When you run Neovim using `nvim-kickstart` alias it will use the alternative
-    config directory and the matching local directory
-    `~/.local/share/nvim-kickstart`. You can apply this approach to any Neovim
-    distribution that you would like to try out.
-* What if I want to "uninstall" this configuration:
-  * See [lazy.nvim uninstall](https://lazy.folke.io/usage#-uninstalling) information
-* Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
-  * The main purpose of kickstart is to serve as a teaching tool and a reference
-    configuration that someone can easily use to `git clone` as a basis for their own.
-    As you progress in learning Neovim and Lua, you might consider splitting `init.lua`
-    into smaller parts. A fork of kickstart that does this while maintaining the
-    same functionality is available here:
+    `nvim-kickstart` エイリアスでNeovimを実行すると、代替設定ディレクトリと
+    対応するローカルディレクトリ `~/.local/share/nvim-kickstart` が使用されます。
+    このアプローチは試してみたい任意のNeovimディストリビューションに適用できます。
+* この設定を「アンインストール」したい場合はどうしますか？
+  * [lazy.nvim アンインストール](https://lazy.folke.io/usage#-uninstalling)情報を参照してください
+* kickstart の `init.lua` が単一ファイルなのはなぜですか？複数ファイルに分割した方が良くないでしょうか？
+  * kickstart の主な目的は、教育ツール兼リファレンス設定として機能することです。
+    誰もが簡単に `git clone` してから自分の設定の基礎として使用できます。
+    Neovim と Lua の学習が進むにつれて、`init.lua` を小さなパーツに分割することを
+    検討してもよいでしょう。同じ機能を維持しながらこれを行う kickstart のフォークが
+    ここで利用可能です：
     * [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
-  * Discussions on this topic can be found here:
+  * このトピックに関する議論はここで見つけることができます：
     * [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
     * [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
 
-### Install Recipes
+### インストールレシピ
 
-Below you can find OS specific install instructions for Neovim and dependencies.
+以下、OS固有のNeovimと依存パッケージのインストール手順です。
 
-After installing all the dependencies continue with the [Install Kickstart](#Install-Kickstart) step.
+すべての依存パッケージをインストールした後、[Kickstartのインストール](#Kickstartのインストール)手順に進んでください。
 
-#### Windows Installation
+#### macOSインストール
 
-<details><summary>Windows with Microsoft C++ Build Tools and CMake</summary>
-Installation may require installing build tools and updating the run command for `telescope-fzf-native`
+<details><summary>macOS Homebrew</summary>
 
-See `telescope-fzf-native` documentation for [more details](https://github.com/nvim-telescope/telescope-fzf-native.nvim#installation)
+Homebrewをインストール済みの場合:
 
-This requires:
+```bash
+# 基本ツールと依存パッケージをインストール
+brew install neovim git ripgrep fd unzip
 
-- Install CMake and the Microsoft C++ Build Tools on Windows
+# Nerd Font（オプション）
+brew tap homebrew/cask-fonts
+brew install --cask font-hack-nerd-font
+
+# tree-sitter CLI（nvim-treesitter用）
+brew install tree-sitter
+```
+
+Homebrewをインストール:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+</details>
+
+#### Windowsインストール
+
+<details><summary>WindowsでMicrosoft C++ Build ToolsとCMakeを使用</summary>
+インストールにはビルドツールのインストールと `telescope-fzf-native` の実行コマンドの更新が必要になる場合があります。
+
+[詳細](https://github.com/nvim-telescope/telescope-fzf-native.nvim#installation)は `telescope-fzf-native` のドキュメントを参照してください。
+
+必要なもの:
+
+- WindowsにCMakeとMicrosoft C++ Build Toolsをインストール
 
 ```lua
 {'nvim-telescope/telescope-fzf-native.nvim', build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build' }
 ```
 </details>
-<details><summary>Windows with gcc/make using chocolatey</summary>
-Alternatively, one can install gcc and make which don't require changing the config,
-the easiest way is to use choco:
+<details><summary>Windowsでchocolateyを使用してgcc/makeをインストール</summary>
+別の方法として、gccとmakeをインストールできます（設定変更不要）。
+最も簡単な方法はchocoを使用することです:
 
-1. install [chocolatey](https://chocolatey.org/install)
-either follow the instructions on the page or use winget,
-run in cmd as **admin**:
+1. [chocolatey](https://chocolatey.org/install)をインストール
+   ページの指示に従うか、wingetを使用してください。
+   cmdを**管理者権限**で実行:
 ```
 winget install --accept-source-agreements chocolatey.chocolatey
 ```
 
-2. install all requirements using choco, exit the previous cmd and
-open a new one so that choco path is set, and run in cmd as **admin**:
+2. chocoを使用してすべての必要パッケージをインストール。前のcmdを終了し、
+   新しいcmdを**管理者権限**で開いて実行:
 ```
 choco install -y neovim git ripgrep wget fd unzip gzip mingw make
 ```
@@ -199,7 +258,7 @@ sudo apt install make gcc ripgrep unzip git xclip neovim
 ```
 </details>
 
-#### Linux Install
+#### Linuxインストール
 <details><summary>Ubuntu Install Steps</summary>
 
 ```
@@ -208,34 +267,20 @@ sudo apt update
 sudo apt install make gcc ripgrep unzip git xclip neovim
 ```
 </details>
-<details><summary>Debian Install Steps</summary>
+
+<details><summary>Debianインストール手順</summary>
 
 ```
 sudo apt update
 sudo apt install make gcc ripgrep unzip git xclip curl
 
-# Now we install nvim
+# Neovimをインストール
 curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
 sudo rm -rf /opt/nvim-linux-x86_64
 sudo mkdir -p /opt/nvim-linux-x86_64
 sudo chmod a+rX /opt/nvim-linux-x86_64
 sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 
-# make it available in /usr/local/bin, distro installs to /usr/bin
+# /usr/local/bin で利用可能にする（ディストリビューションは /usr/bin にインストール）
 sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/
 ```
-</details>
-<details><summary>Fedora Install Steps</summary>
-
-```
-sudo dnf install -y gcc make git ripgrep fd-find unzip neovim
-```
-</details>
-
-<details><summary>Arch Install Steps</summary>
-
-```
-sudo pacman -S --noconfirm --needed gcc make git ripgrep fd unzip neovim
-```
-</details>
-
