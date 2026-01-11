@@ -23,6 +23,7 @@
 | 2026-01-11 | [2026-01-11-terminal-nvim-integration.md](2026-01-11-terminal-nvim-integration.md) | ユーティリティ追加 | Neovim内Terminal での nvim 呼び出し禁止・:Edit コマンド追加 |
 | 2026-01-11 | [2026-01-11-neo-tree-buffer-fix.md](2026-01-11-neo-tree-buffer-fix.md) | バグ修正 | Bufferlineタブクローズ時のNeo-tree幅異常拡大を修正 |
 | 2026-01-11 | [2026-01-11-copilot-chat-integration.md](2026-01-11-copilot-chat-integration.md) | プラグイン追加・ウィンドウ管理 | Copilot Chat 右ペイン導入・ウィンドウレイアウト保護・Neo-tree ダブルクリック改善 |
+| 2026-01-11 | [2026-01-11-copilot-chat-focus-fix.md](2026-01-11-copilot-chat-focus-fix.md) | バグ修正・保護再設計 | Copilot Chat ペインのフォーカス保護を再設計（BufWinEnterで誤表示抑止） |
 
 ---
 

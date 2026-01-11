@@ -553,6 +553,42 @@ require('lazy').setup({
           end,
         })
 
+        -- Copilot Chat ペインを常に表示・フォーカス可能に保つ
+        -- 1) Copilot Chat の FileType でウィンドウ変数を付与
+        vim.api.nvim_create_autocmd('FileType', {
+          pattern = 'copilot-chat',
+          callback = function(ev)
+            local w = vim.fn.bufwinid(ev.buf)
+            if w > 0 then
+              vim.api.nvim_win_set_option(w, 'winfixwidth', true)
+              pcall(vim.api.nvim_win_set_var, w, 'copilot_chat_window', true)
+            end
+          end,
+        })
+
+        -- 2) そのウィンドウに通常バッファが表示されたら、通常ウィンドウへ誘導
+        vim.api.nvim_create_autocmd('BufWinEnter', {
+          group = vim.api.nvim_create_augroup('copilot-chat-protect', { clear = true }),
+          callback = function()
+            local ok, is_chat = pcall(vim.api.nvim_win_get_var, 0, 'copilot_chat_window')
+            if ok and is_chat then
+              local ft = vim.api.nvim_buf_get_option(vim.api.nvim_get_current_buf(), 'filetype')
+              if ft ~= 'copilot-chat' then
+                for _, w in ipairs(vim.api.nvim_list_wins()) do
+                  local b = vim.api.nvim_win_get_buf(w)
+                  if vim.api.nvim_buf_is_valid(b) then
+                    local win_ft = vim.api.nvim_buf_get_option(b, 'filetype')
+                    if win_ft ~= 'copilot-chat' and win_ft ~= 'neo-tree' then
+                      vim.api.nvim_set_current_win(w)
+                      return
+                    end
+                  end
+                end
+              end
+            end
+          end,
+        })
+
         -- VimEnter で自動オープン
         vim.api.nvim_create_autocmd('VimEnter', {
           once = true,
@@ -583,6 +619,7 @@ require('lazy').setup({
 
         -- キーマップ
         vim.keymap.set('n', '<leader>co', '<Cmd>CopilotChatToggle<CR>', { desc = 'Copilot Chat' })
+        vim.keymap.set('n', '<leader>cs', '<Cmd>terminal copilot<CR>', { desc = 'Copilot CLI' })
         vim.keymap.set('n', '<leader>cB', function()
           require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
         end, { desc = 'Copilot: バッファ質問' })
