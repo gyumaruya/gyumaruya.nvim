@@ -15,6 +15,10 @@ NeovimをVSCodeのようなIDEとして使用します。
 
 - Neovim 0.11.0 以降
 
+### 推奨（UI改善）
+
+- Nerd Font（ターミナルタブのwinbarアイコン表示に対応）
+
 ## 動作確認済み環境
 
 以下は開発者の環境で動作確認済みです。依存パッケージのチェックには `./scripts/check-dependencies.sh` を実行してください。
@@ -55,6 +59,19 @@ NeovimをVSCodeのようなIDEとして使用します。
 - **[notes/records/INDEX.md](notes/records/INDEX.md)** - 設定変更記録一覧
 
 ---
+
+## 最近の変更（ハイライト）
+
+- スクロール滑らか化・フリッカー防止（2026-01-11）
+  - マウスホイールを1行刻みに再マップ（normal/visual/insert）
+  - `lazyredraw`/`synmaxcol`/`updatetime` の調整
+  - 検索ハイライトをスクロールバーに表示（`nvim-scrollbar` × `nvim-hlslens`）
+
+- Terminalタブの安定化（2026-01-11）
+  - アクティブタブクリック時に再オープンしないガードを追加（分割増殖防止）
+  - 終了時に次の生存セッションへ自動切替
+  - 1つのウィンドウで複数セッションを扱うVSCode風UI（winbarからクリック切替）
+
 
 ## はじめに
 

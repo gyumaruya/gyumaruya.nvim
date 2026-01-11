@@ -5,6 +5,24 @@
 このフォルダは、Kickstart.nvim の設定に関する参考資料と変更履歴を管理しています。
 体系的なWikiではなく、流動的に記録が溜まっていくノートのような役割を担います。
 
+### 最近の主要変更
+
+- スクロール滑らか化とフリッカー防止（2026-01-11）
+   - マウスホイールを1行刻みに再マップ（normal/visual/insert）
+   - `lazyredraw`/`synmaxcol`/`updatetime` の調整による描画負荷軽減
+   - `nvim-scrollbar` と `nvim-hlslens` の連携で検索ハイライトをスクロールバーに表示
+
+- TerminalタブUIの安定化（2026-01-11）
+   - アクティブタブクリック時の再オープンを防止（分割増殖抑止）
+   - 終了時に次の生存セッションへ自動切替
+   - 1つのウィンドウで複数セッションを運用（winbarクリックで切替）
+
+### 要件・推奨事項（更新）
+
+- Nerd Font（推奨）: Terminalタブのwinbarでアイコン表示が可能になります
+- 依存CLIの追加はありません（ripgrep/fd など既存要件を継続）
+ - 追加プラグイン（Neovim内）: `nvim-scrollbar`, `nvim-hlslens`（Lazy経由で管理）
+
 ### フォルダ構成
 
 ```
@@ -42,6 +60,9 @@ notes/
 
 4. **新しい変更を記録する時**
    → `records/` に新しいファイルを作成し、[records/INDEX.md](records/INDEX.md) を更新
+
+   例: [2026-01-11-terminal-tabs-guard.md](records/2026-01-11-terminal-tabs-guard.md)
+   例: [2026-01-11-scroll-smoothing-and-flicker-fix.md](records/2026-01-11-scroll-smoothing-and-flicker-fix.md)
 
 ---
 

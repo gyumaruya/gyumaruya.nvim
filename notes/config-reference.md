@@ -326,6 +326,9 @@ mini.nvim
 which-key.nvim（キーマップヘルプ）
 │
 nvim-treesitter（シンタックスハイライト）
+│
+nvim-scrollbar（スクロールバー）
+└── 統合: nvim-hlslens（検索ハイライト表示）
 ```
 
 ---
@@ -376,6 +379,18 @@ nvim-treesitter（シンタックスハイライト）
 - `\` = NeoTree表示/非表示（neo-tree.luaを有効化した場合）
 
 ---
+
+### スクロール関連（マウス）
+
+- ノーマル: [ScrollWheelUp](../init.lua#L119) / [ScrollWheelDown](../init.lua#L120) → 1行スクロール（`<C-y>`/`<C-e>`）
+- ビジュアル: [ScrollWheelUp](../init.lua#L121) / [ScrollWheelDown](../init.lua#L122) → 1行スクロール
+- インサート: [ScrollWheelUp](../init.lua#L123) / [ScrollWheelDown](../init.lua#L124) → 1行スクロール（`<C-o>` 経由）
+
+### 検索ハイライト（スクロールバー連携）
+
+- セットアップ: [hlslens](../init.lua#L1226-L1234), [scrollbar + search handler](../init.lua#L1239-L1253)
+  - `n`, `N`, `*`, `#`, `g*`, `g#` の移動で `hlslens` を開始
+  - スクロールバーに検索ヒットが可視化されます
 
 ## 設定の有効化と無効化
 

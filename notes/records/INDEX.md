@@ -16,6 +16,8 @@
 | 2026-01-10 | [2026-01-10-docs-restructure.md](2026-01-10-docs-restructure.md) | 構成変更 | notes/ フォルダ構築・初期ドキュメント作成 |
 | 2026-01-11 | [2026-01-11-neotree-sidebar.md](2026-01-11-neotree-sidebar.md) | 設定変更 | Neo-tree 左側常時表示設定 |
 | 2026-01-11 | [2026-01-11-bufferline-and-fixes.md](2026-01-11-bufferline-and-fixes.md) | プラグイン追加・修正 | Bufferlineタブバー追加・マークダウンリント修正・配置調整 |
+| 2026-01-11 | [2026-01-11-scroll-smoothing-and-flicker-fix.md](2026-01-11-scroll-smoothing-and-flicker-fix.md) | UI改善・設定 | スクロール1行刻み化・描画フリッカー防止・検索ハイライトをスクロールバーへ統合 |
+| 2026-01-11 | [2026-01-11-terminal-tabs-guard.md](2026-01-11-terminal-tabs-guard.md) | バグ修正 | Terminalタブのアクティブクリック時の再オープン防止・分割増殖抑止 |
 
 ---
 
