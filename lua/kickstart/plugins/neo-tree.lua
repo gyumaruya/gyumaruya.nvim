@@ -37,10 +37,13 @@ return {
   init = function()
     vim.api.nvim_create_autocmd('VimEnter', {
       callback = function()
-        -- ディレクトリで開いた場合やファイル名なしで開いた場合のみ自動的に開く
-        if vim.fn.argc() == 0 or vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
-          require('neo-tree.command').execute({ action = 'show' })
-        end
+        -- 少し遅延させて他のプラグインの初期化を待つ
+        vim.defer_fn(function()
+          -- ディレクトリで開いた場合やファイル名なしで開いた場合のみ自動的に開く
+          if vim.fn.argc() == 0 or vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+            require('neo-tree.command').execute({ action = 'show' })
+          end
+        end, 10)
       end,
     })
   end,

@@ -1018,12 +1018,213 @@ require('lazy').setup({
       --  チェックしてください: https://github.com/echasnovski/mini.nvim
     end,
   },
+
+  { -- ターミナル管理プラグイン
+    'akinsho/toggleterm.nvim',
+    version = '*',
+    config = function()
+      require('toggleterm').setup {
+        size = 15,
+        open_mapping = nil, -- 手動で制御
+        hide_numbers = false,
+        shade_terminals = true,
+        shading_factor = 2,
+        start_in_insert = true,
+        insert_mappings = true,
+        persist_size = true,
+        direction = 'horizontal',
+        close_on_exit = true,
+        shell = vim.o.shell,
+      }
+      
+      local toggleterm = require('toggleterm')
+      local Terminal = require('toggleterm.terminal').Terminal
+      local current_terminal = 1
+      local terminal_count = 1
+      local terms = {}
+      local alive = {}
+      local term_winid = nil
+
+      local function ensure_term_window()
+        if term_winid and vim.api.nvim_win_is_valid(term_winid) then
+          vim.api.nvim_set_current_win(term_winid)
+          return true
+        end
+        return false
+      end
+
+      -- 前方宣言: on_exit内から参照されるため
+      local switch_terminal
+
+      local function create_terminal(id)
+        if terms[id] then
+          return terms[id]
+        end
+        terms[id] = Terminal:new({
+          id = id,
+          direction = 'horizontal',
+          on_open = function(t)
+            alive[id] = true
+            current_terminal = id
+            term_winid = vim.api.nvim_get_current_win()
+            vim.cmd 'startinsert'
+            vim.cmd 'redrawstatus'
+          end,
+          on_exit = function(t, job, exit_code, _)
+            alive[id] = false
+            if current_terminal == id then
+              for offset = 1, terminal_count do
+                local next_id = ((id - 1 + offset) % terminal_count) + 1
+                if alive[next_id] and terms[next_id] then
+                  -- 次の生存ターミナルを同一ウィンドウで開く
+                  ensure_term_window()
+                  terms[next_id]:open()
+                  current_terminal = next_id
+                  break
+                end
+              end
+              vim.cmd 'redrawstatus'
+            end
+          end,
+        })
+        return terms[id]
+      end
+      
+      -- ターミナルを切り替える関数（前のを閉じて新しいのを開く）
+      local function switch_terminal(id)
+        -- 既にアクティブなターミナルをクリックした場合は何もしない（ウィンドウだけ再フォーカス）
+        if current_terminal == id then
+          ensure_term_window()
+          return
+        end
+        if current_terminal ~= id and terms[current_terminal] and alive[current_terminal] then
+          terms[current_terminal]:close()
+        end
+        local term = create_terminal(id)
+        ensure_term_window()
+        term:open()
+        current_terminal = id
+        alive[id] = true
+      end
+      
+      -- 複数ターミナルのキーマップ
+      vim.keymap.set('n', '<leader>t1', function() switch_terminal(1) end, { desc = 'ターミナル 1' })
+      vim.keymap.set('n', '<leader>t2', function() switch_terminal(2) end, { desc = 'ターミナル 2' })
+      vim.keymap.set('n', '<leader>t3', function() switch_terminal(3) end, { desc = 'ターミナル 3' })
+      
+      -- ターミナルモード内でのタブ切り替え
+      vim.keymap.set('t', '<C-n>', function()
+        local next_term = (current_terminal % terminal_count) + 1
+        switch_terminal(next_term)
+      end, { desc = '次のターミナルへ' })
+      
+      vim.keymap.set('t', '<C-p>', function()
+        local prev_term = ((current_terminal - 2) % terminal_count) + 1
+        switch_terminal(prev_term)
+      end, { desc = '前のターミナルへ' })
+      
+      -- マウスホイールでターミナルタブを切り替え（ターミナルモード内）
+      vim.keymap.set('t', '<ScrollWheelUp>', function()
+        local prev_term = ((current_terminal - 2) % terminal_count) + 1
+        switch_terminal(prev_term)
+      end, { noremap = true, silent = true })
+      
+      vim.keymap.set('t', '<ScrollWheelDown>', function()
+        local next_term = (current_terminal % terminal_count) + 1
+        switch_terminal(next_term)
+      end, { noremap = true, silent = true })
+
+      -- ターミナルバッファを編集可能にする
+      local term_group = vim.api.nvim_create_augroup('terminal-mode', { clear = true })
+      vim.api.nvim_create_autocmd('TermEnter', {
+        group = term_group,
+        callback = function()
+          vim.bo.modifiable = true
+          vim.cmd 'startinsert'
+        end,
+      })
+
+      -- ターミナルバッファから挿入モードを抜けないようにする
+      vim.api.nvim_create_autocmd('InsertLeave', {
+        group = term_group,
+        pattern = 'term://*',
+        callback = function()
+          vim.schedule(function()
+            if vim.bo.buftype == 'terminal' then
+              vim.bo.modifiable = true
+              vim.cmd 'startinsert'
+            end
+          end)
+        end,
+      })
+
+      -- ターミナルを起動時に自動で開く（最初のターミナルのみ表示）
+      vim.api.nvim_create_autocmd('VimEnter', {
+        callback = function()
+          vim.defer_fn(function()
+            local term = create_terminal(1)
+            term:open()
+          end, 50)
+        end,
+      })
+
+      -- クリック可能なTerminalボタン付きのwinbarを設定（動的 + 追加ボタン）
+      function _G.AddTerminal(minwid, clicks, button, mod)
+        -- 現在のターミナルを閉じてから新規ターミナルを開く（常に1ウィンドウ）
+        if current_terminal ~= nil and terms[current_terminal] and alive[current_terminal] then
+          terms[current_terminal]:close()
+        end
+        terminal_count = terminal_count + 1
+        local term = create_terminal(terminal_count)
+        ensure_term_window()
+        term:open()
+        current_terminal = terminal_count
+        alive[current_terminal] = true
+        vim.cmd 'redrawstatus'
+      end
+
+      function _G.TerminalWinbar()
+        local parts = {}
+        local add_label = (vim.g.have_nerd_font and "   New ") or " [+ New] "
+        for id = 1, terminal_count do
+          -- 動的クリックハンドラの登録
+          local fname = "SwitchTerm" .. id
+          if _G[fname] == nil then
+            _G[fname] = function(minwid, clicks, button, mod)
+              switch_terminal(id)
+            end
+          end
+          local label = "Terminal " .. id
+          if id == current_terminal then
+            table.insert(parts, "%#TabLineSel#%@v:lua." .. fname .. "@ " .. label .. " %X%#TabLine#")
+          else
+            table.insert(parts, "%#TabLine#%@v:lua." .. fname .. "@ " .. label .. " %X")
+          end
+        end
+        -- 追加ボタン（強調表示で視認性アップ）
+        table.insert(parts, "%#Search#%@v:lua.AddTerminal@" .. add_label .. "%X%#TabLine#")
+        return table.concat(parts, "  ")
+      end
+
+      -- ターミナルウィンドウにのみwinbarを設定
+      local function set_terminal_winbar()
+        if vim.bo.buftype == 'terminal' then
+          vim.wo.winbar = "%{%v:lua.TerminalWinbar()%}"
+          term_winid = vim.api.nvim_get_current_win()
+        end
+      end
+      vim.api.nvim_create_autocmd({ 'TermOpen', 'WinEnter', 'BufWinEnter', 'BufEnter' }, {
+        callback = set_terminal_winbar,
+      })
+    end,
+  },
+
   { -- 検索ハイライト強化
     'kevinhwang91/nvim-hlslens',
     event = 'VimEnter',
     config = function()
       require('hlslens').setup()
-      
+
       -- 検索時のキーマップ
       vim.keymap.set('n', 'n', [[<Cmd>execute('normal! ' . v:count1 . 'n')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
       vim.keymap.set('n', 'N', [[<Cmd>execute('normal! ' . v:count1 . 'N')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
