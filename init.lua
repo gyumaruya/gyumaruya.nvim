@@ -525,6 +525,73 @@ require('lazy').setup({
     end,
   },
 
+    -- GitHub Copilot
+    {
+      'zbirenbaum/copilot.lua',
+      event = 'InsertEnter',
+      cmd = 'Copilot',
+      opts = { suggestion = { enabled = true }, panel = { enabled = false } },
+    },
+
+    -- Copilot Chat（右側ペイン）
+    {
+      'CopilotC-Nvim/CopilotChat.nvim',
+      dependencies = { 'zbirenbaum/copilot.lua', 'nvim-lua/plenary.nvim' },
+      lazy = false,
+      opts = {
+        window = { layout = 'vertical', width = 50, position = 'right' },
+      },
+      config = function(_, opts)
+        require('CopilotChat').setup(opts)
+
+        -- ウィンドウ幅固定
+        vim.api.nvim_create_autocmd('FileType', {
+          pattern = 'copilot-chat',
+          callback = function(ev)
+            local w = vim.fn.bufwinid(ev.buf)
+            if w > 0 then vim.api.nvim_win_set_option(w, 'winfixwidth', true) end
+          end,
+        })
+
+        -- VimEnter で自動オープン
+        vim.api.nvim_create_autocmd('VimEnter', {
+          once = true,
+          callback = function()
+            if vim.g.copilot_chat_autostart ~= false then
+              vim.schedule(function()
+                -- Neo-treeやCopilot Chat以外のウィンドウを選んでから開く
+                local target_win = nil
+                for _, w in ipairs(vim.api.nvim_list_wins()) do
+                  local ft = vim.api.nvim_buf_get_option(vim.api.nvim_win_get_buf(w), 'filetype')
+                  if ft ~= 'copilot-chat' and ft ~= 'neo-tree' then
+                    target_win = w
+                    break
+                  end
+                end
+                if target_win then vim.api.nvim_set_current_win(target_win) end
+
+                pcall(require('CopilotChat').open)
+
+                -- フォーカスを元に戻す
+                if target_win and vim.api.nvim_win_is_valid(target_win) then
+                  vim.api.nvim_set_current_win(target_win)
+                end
+              end)
+            end
+          end,
+        })
+
+        -- キーマップ
+        vim.keymap.set('n', '<leader>co', '<Cmd>CopilotChatToggle<CR>', { desc = 'Copilot Chat' })
+        vim.keymap.set('n', '<leader>cB', function()
+          require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
+        end, { desc = 'Copilot: バッファ質問' })
+        vim.keymap.set('v', '<leader>cv', function()
+          require('CopilotChat').ask('この選択について説明', { selection = require('CopilotChat.select').visual })
+        end, { desc = 'Copilot: 選択質問' })
+      end,
+    },
+
   -- LSPプラグイン
   {
     -- `lazydev` は、Neovim設定、ランタイム、プラグイン用のLua LSPを設定します

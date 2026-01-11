@@ -32,6 +32,27 @@ return {
       },
       window = {
         mappings = {
+          -- ダブルクリック時、実ファイルがある場合のみ開く。Copilot Chat/Neo-tree以外のウィンドウへフォーカスを移してから開く
+          ['<2-LeftMouse>'] = function(state)
+            local node = state.tree:get_node()
+            if not node or not node.path or node.type == 'message' then
+              return
+            end
+
+            -- Copilot Chat や Neo-tree 以外のウィンドウを選んでおく
+            for _, w in ipairs(vim.api.nvim_list_wins()) do
+              local buf = vim.api.nvim_win_get_buf(w)
+              if vim.api.nvim_buf_is_valid(buf) then
+                local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+                if ft ~= 'copilot-chat' and ft ~= 'neo-tree' then
+                  vim.api.nvim_set_current_win(w)
+                  break
+                end
+              end
+            end
+
+            require('neo-tree.sources.filesystem.commands').open(state)
+          end,
           ['\\'] = 'close_window',
         },
       },

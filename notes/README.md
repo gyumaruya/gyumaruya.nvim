@@ -91,6 +91,25 @@ nvim +checkhealth
 
 ---
 
+## Copilot Chat（右ペイン）
+
+- **導入:** `CopilotC-Nvim/CopilotChat.nvim` + `zbirenbaum/copilot.lua`
+- **初期表示:** 右側縦分割で自動オープン（幅50）。起動後に元のウィンドウへフォーカス復帰。
+- **自動起動の無効化:** `vim.g.copilot_chat_autostart = false` を設定。
+- **キーマップ:**
+  - `<leader>co`: チャットペイン開閉
+  - `<leader>cB`: 現バッファを文脈に質問
+  - `v` 選択後 `<leader>cv`: 選択範囲を文脈に質問
+  - `<leader>cb`: Telescopeでバッファ選択 → 質問
+- **認証:** `:Copilot auth` → GitHub認証後 `:Copilot status` で確認
+
+### よく使うコマンド（追加）
+
+```bash
+nvim +"Lazy! sync" +qa        # 初回プラグイン同期（非対話）
+nvim +Copilot                 # Copilot起動（必要に応じて）
+```
+
 ## ノート作成日
 
 2026年1月10日（初版作成）
