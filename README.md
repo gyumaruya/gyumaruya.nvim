@@ -90,7 +90,7 @@ Kickstart.nvimは最新の['stable'](https://github.com/neovim/neovim/releases/t
 
 > [!NOTE]
 > WindowsとLinux固有の注意事項とクイックインストールスニペットは
-> [インストールレシピ](#Install-Recipes) を参照してください
+> [インストールレシピ](#インストールレシピ) を参照してください
 
 ### Kickstartのインストール
 
@@ -205,7 +205,7 @@ nvim
 
 以下、OS固有のNeovimと依存パッケージのインストール手順です。
 
-すべての依存パッケージをインストールした後、[Kickstartのインストール](#Kickstartのインストール)手順に進んでください。
+すべての依存パッケージをインストールした後、[Kickstartのインストール](#kickstartのインストール)手順に進んでください。
 
 #### macOSインストール
 
