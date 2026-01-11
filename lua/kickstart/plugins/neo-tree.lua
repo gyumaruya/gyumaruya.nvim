@@ -21,6 +21,10 @@ return {
     window = {
       position = 'left',
       width = 30,
+      mapping_options = {
+        noremap = true,
+        nowait = true,
+      },
     },
     filesystem = {
       follow_current_file = {
@@ -35,6 +39,20 @@ return {
   },
 config = function(_, opts)
     require('neo-tree').setup(opts)
+    
+    -- neo-treeウィンドウのサイズを常に固定
+    vim.api.nvim_create_autocmd({ 'BufEnter', 'WinEnter' }, {
+      callback = function()
+        local winid = vim.api.nvim_get_current_win()
+        local bufnr = vim.api.nvim_win_get_buf(winid)
+        if vim.api.nvim_buf_is_valid(bufnr) then
+          local ft = vim.api.nvim_buf_get_option(bufnr, 'filetype')
+          if ft == 'neo-tree' then
+            vim.api.nvim_win_set_width(winid, 30)
+          end
+        end
+      end,
+    })
   end,
   -- Neovim起動時に自動的にNeo-treeを開く
   init = function()

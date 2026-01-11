@@ -20,6 +20,8 @@
 | 2026-01-11 | [2026-01-11-terminal-tabs-guard.md](2026-01-11-terminal-tabs-guard.md) | バグ修正 | Terminalタブのアクティブクリック時の再オープン防止・分割増殖抑止 |
 | 2026-01-11 | [2026-01-11-global-quit-button.md](2026-01-11-global-quit-button.md) | UI機能追加 | 右上に全体終了ボタン追加（winbarクリック操作） |
 | 2026-01-11 | [2026-01-11-lazygit-integration.md](2026-01-11-lazygit-integration.md) | プラグイン追加 | Lazygit 統合・<leader>gg キーマップで起動 |
+| 2026-01-11 | [2026-01-11-terminal-nvim-integration.md](2026-01-11-terminal-nvim-integration.md) | ユーティリティ追加 | Neovim内Terminal での nvim 呼び出し禁止・:Edit コマンド追加 |
+| 2026-01-11 | [2026-01-11-neo-tree-buffer-fix.md](2026-01-11-neo-tree-buffer-fix.md) | バグ修正 | Bufferlineタブクローズ時のNeo-tree幅異常拡大を修正 |
 
 ---
 

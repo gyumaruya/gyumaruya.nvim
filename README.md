@@ -319,3 +319,26 @@ sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 # /usr/local/bin で利用可能にする（ディストリビューションは /usr/bin にインストール）
 sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/
 ```
+
+
+## nvimの入れ子起動防止
+
+~/.zshrcや~/.bashrcに以下の関数を追加することで、Neovim内のTerminalから
+`nvim` コマンドを禁止し、入れ子起動を防止できます。
+
+nvim-remoteはうまく動作しません.  
+
+```bashrc
+# === Neovim内端末から既存セッションで開く ===
+# Neovim内ターミナルで `nvim` コマンドを禁止（入れ子起動防止）
+function nvim() {
+  if [[ -n "$NVIM" ]]; then
+    # $NVIM が設定されている = Neovim内ターミナルから実行
+    echo "Already in Neovim. Use :edit <file> or :cd <dir> directly in Vim."
+    return 1
+  else
+    # 通常のシェルから実行
+    command nvim "$@"
+  fi
+}
+```

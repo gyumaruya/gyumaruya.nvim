@@ -970,18 +970,83 @@ require('lazy').setup({
           delay = 200,
           reveal = { 'close' },
         },
+        -- バッファを閉じる際の動作をカスタマイズ
+        close_command = function(bufnum)
+          -- 通常バッファの数を数える（neo-tree以外）
+          local normal_buffers = vim.tbl_filter(function(buf)
+            if not vim.api.nvim_buf_is_valid(buf) then
+              return false
+            end
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            return vim.api.nvim_buf_get_option(buf, 'buflisted') and ft ~= 'neo-tree'
+          end, vim.api.nvim_list_bufs())
+          
+          -- 削除するバッファが現在のバッファの場合、次のバッファに移動
+          if vim.api.nvim_get_current_buf() == bufnum then
+            local next_buf = nil
+            -- 別のリストされたバッファを探す
+            for _, buf in ipairs(normal_buffers) do
+              if buf ~= bufnum then
+                next_buf = buf
+                break
+              end
+            end
+            
+            if next_buf then
+              -- 別のバッファがある場合はそこに切り替え
+              vim.api.nvim_set_current_buf(next_buf)
+            else
+              -- 別のバッファがない場合のみ新しい空バッファを作成
+              vim.cmd 'enew'
+            end
+          end
+          
+          -- 元のバッファを削除
+          vim.cmd('bdelete! ' .. bufnum)
+          
+          -- neo-treeの幅を維持
+          vim.schedule(function()
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local buf = vim.api.nvim_win_get_buf(win)
+              if vim.api.nvim_buf_is_valid(buf) then
+                local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+                if ft == 'neo-tree' then
+                  vim.api.nvim_win_set_width(win, 30)
+                end
+              end
+            end
+          end)
+        end,
         offsets = {
           {
             filetype = 'neo-tree',
             text = 'Neo-tree',
             highlight = 'Directory',
             text_align = 'left',
+            separator = true, -- neo-treeとの境界に区切り線を表示
           },
         },
       },
     },
     config = function(_, opts)
       require('bufferline').setup(opts)
+      
+      -- バッファを閉じた後にneo-treeのレイアウトを保持する
+      vim.api.nvim_create_autocmd('BufDelete', {
+        callback = function()
+          vim.schedule(function()
+            -- neo-treeウィンドウの幅を維持
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local buf = vim.api.nvim_win_get_buf(win)
+              local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+              if ft == 'neo-tree' then
+                vim.api.nvim_win_set_width(win, 30)
+              end
+            end
+          end)
+        end,
+      })
+      
       -- バッファ切り替えのキーマップ
       vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLineMovePrev<CR>', { desc = 'バッファを左に移動' })
       vim.keymap.set('n', '<leader>bn', '<Cmd>BufferLineMoveNext<CR>', { desc = 'バッファを右に移動' })
@@ -1378,6 +1443,9 @@ require('lazy').setup({
     },
   },
 })
+
+-- Load custom Terminal edit handler
+require 'custom.terminal_edit'
 
 -- この下の行は `modeline` と呼ばれています。`:help modeline` を参照してください
 -- vim: ts=2 sts=2 sw=2 et
