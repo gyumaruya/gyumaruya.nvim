@@ -107,8 +107,24 @@ vim.o.number = true
 -- マウスモードを有効化（例：分割のリサイズなどに便利）
 vim.o.mouse = 'a'
 
--- モードを表示しない（ステータスラインに既に表示されているため）
-vim.o.showmode = false
+-- スクロール設定（マウスホイール時のスクロール行数）
+vim.o.scroll = 1 -- 1行ずつスクロール（最も滑らか）
+vim.o.scrolloff = 10
+
+-- 画面フリッカー対策
+vim.o.lazyredraw = true -- 実行中のマクロの再描画を遅延
+vim.o.synmaxcol = 200 -- シンタックスハイライトの最大列数（長い行でのスローダウン防止）
+vim.o.updatetime = 100 -- キャッシュ更新間隔
+-- マウスホイールで1行ずつスクロール（最も滑らか）
+vim.keymap.set('n', '<ScrollWheelUp>', '<C-y>', { noremap = true })
+vim.keymap.set('n', '<ScrollWheelDown>', '<C-e>', { noremap = true })
+vim.keymap.set('v', '<ScrollWheelUp>', '<C-y>', { noremap = true })
+vim.keymap.set('v', '<ScrollWheelDown>', '<C-e>', { noremap = true })
+vim.keymap.set('i', '<ScrollWheelUp>', '<C-o><C-y>', { noremap = true })
+vim.keymap.set('i', '<ScrollWheelDown>', '<C-o><C-e>', { noremap = true })
+
+-- スクロール時の更新頻度を上げる
+-- vim.o.updatetime = 100
 
 -- OSとNeovim間でクリップボードを同期
 --  `UiEnter`の後に設定をスケジュールします（起動時間が増加する可能性があるため）
@@ -1000,6 +1016,40 @@ require('lazy').setup({
 
       -- ... そしてさらに多くの機能があります！
       --  チェックしてください: https://github.com/echasnovski/mini.nvim
+    end,
+  },
+  { -- 検索ハイライト強化
+    'kevinhwang91/nvim-hlslens',
+    event = 'VimEnter',
+    config = function()
+      require('hlslens').setup()
+      
+      -- 検索時のキーマップ
+      vim.keymap.set('n', 'n', [[<Cmd>execute('normal! ' . v:count1 . 'n')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'N', [[<Cmd>execute('normal! ' . v:count1 . 'N')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', '*', [[*<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', '#', [[#<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'g*', [[g*<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'g#', [[g#<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+    end,
+  },
+
+  { -- スクロールバー（右側表示）
+    'petertriho/nvim-scrollbar',
+    event = 'VimEnter',
+    dependencies = { 'kevinhwang91/nvim-hlslens' },
+    config = function()
+      require('scrollbar').setup {
+        set_highlights = true,
+        handlers = {
+          cursor = true,
+          diagnostic = true,
+          gitsigns = true,
+          handle = true,
+          search = true,
+        },
+      }
+      require('scrollbar.handlers.search').setup()
     end,
   },
   { -- コードのハイライト、編集、ナビゲート
