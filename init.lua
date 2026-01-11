@@ -561,32 +561,131 @@ require('lazy').setup({
             local w = vim.fn.bufwinid(ev.buf)
             if w > 0 then
               vim.api.nvim_win_set_option(w, 'winfixwidth', true)
+              pcall(vim.api.nvim_win_set_option, w, 'winfixbuf', true)
               pcall(vim.api.nvim_win_set_var, w, 'copilot_chat_window', true)
+              vim.g.copilot_chat_win = w
             end
+            vim.bo[ev.buf].bufhidden = 'hide'
+            vim.g.copilot_chat_bufnr = ev.buf
           end,
         })
 
         -- 2) そのウィンドウに通常バッファが表示されたら、通常ウィンドウへ誘導
-        vim.api.nvim_create_autocmd('BufWinEnter', {
-          group = vim.api.nvim_create_augroup('copilot-chat-protect', { clear = true }),
-          callback = function()
-            local ok, is_chat = pcall(vim.api.nvim_win_get_var, 0, 'copilot_chat_window')
-            if ok and is_chat then
-              local ft = vim.api.nvim_buf_get_option(vim.api.nvim_get_current_buf(), 'filetype')
-              if ft ~= 'copilot-chat' then
-                for _, w in ipairs(vim.api.nvim_list_wins()) do
-                  local b = vim.api.nvim_win_get_buf(w)
-                  if vim.api.nvim_buf_is_valid(b) then
-                    local win_ft = vim.api.nvim_buf_get_option(b, 'filetype')
-                    if win_ft ~= 'copilot-chat' and win_ft ~= 'neo-tree' then
-                      vim.api.nvim_set_current_win(w)
-                      return
-                    end
+        local function restore_copilot_chat_window()
+          if vim.g.copilot_chat_restore_busy then
+            return
+          end
+          vim.g.copilot_chat_restore_busy = true
+
+          pcall(function()
+            local function is_file_window(win)
+              local b = vim.api.nvim_win_get_buf(win)
+              if not vim.api.nvim_buf_is_valid(b) then
+                return false
+              end
+              local win_ft = vim.api.nvim_buf_get_option(b, 'filetype')
+              local win_bt = vim.api.nvim_buf_get_option(b, 'buftype')
+              return win_ft ~= 'copilot-chat' and win_ft ~= 'neo-tree' and win_bt == ''
+            end
+            local function is_copilot_cli_window(win)
+              local ok, is_cli = pcall(vim.api.nvim_win_get_var, win, 'copilot_cli_window')
+              return (ok and is_cli) or (vim.g.copilot_cli_win == win)
+            end
+            local function find_chat_buf()
+              local chat_buf = vim.g.copilot_chat_bufnr
+              if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
+                return chat_buf
+              end
+              for _, b in ipairs(vim.api.nvim_list_bufs()) do
+                if vim.api.nvim_buf_is_valid(b) then
+                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
+                  if ft == 'copilot-chat' then
+                    return b
+                  end
+                end
+              end
+              return nil
+            end
+            local function tag_chat_win(win)
+              if not vim.api.nvim_win_is_valid(win) then
+                return
+              end
+              pcall(vim.api.nvim_win_set_var, win, 'copilot_chat_window', true)
+              pcall(vim.api.nvim_win_set_option, win, 'winfixbuf', true)
+              vim.g.copilot_chat_win = win
+            end
+
+            local chat_buf = find_chat_buf()
+            local chat_win = nil
+            local known_chat_win = vim.g.copilot_chat_win
+            if known_chat_win and vim.api.nvim_win_is_valid(known_chat_win) then
+              chat_win = known_chat_win
+            end
+            if not chat_win then
+              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                local b = vim.api.nvim_win_get_buf(w)
+                if vim.api.nvim_buf_is_valid(b) then
+                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
+                  if ft == 'copilot-chat' then
+                    chat_win = w
+                    break
                   end
                 end
               end
             end
-          end,
+            if not chat_win then
+              return
+            end
+            tag_chat_win(chat_win)
+
+            local buf = vim.api.nvim_win_get_buf(chat_win)
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            if ft == 'copilot-chat' then
+              vim.g.copilot_chat_bufnr = buf
+              pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
+              return
+            end
+
+            local target_win = nil
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if w ~= chat_win and is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+            if not target_win then
+              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                if w ~= chat_win and is_copilot_cli_window(w) then
+                  target_win = w
+                  break
+                end
+              end
+            end
+
+            if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
+              if vim.api.nvim_win_is_valid(chat_win) then
+                vim.api.nvim_win_set_buf(chat_win, chat_buf)
+                pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
+              end
+            end
+
+            if target_win and vim.api.nvim_win_is_valid(target_win) then
+              pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
+              vim.api.nvim_win_set_buf(target_win, buf)
+              vim.api.nvim_set_current_win(target_win)
+            end
+          end)
+
+          vim.g.copilot_chat_restore_busy = false
+        end
+
+        vim.api.nvim_create_autocmd('BufWinEnter', {
+          group = vim.api.nvim_create_augroup('copilot-chat-protect', { clear = true }),
+          callback = restore_copilot_chat_window,
+        })
+        vim.api.nvim_create_autocmd('WinEnter', {
+          group = vim.api.nvim_create_augroup('copilot-chat-protect-winenter', { clear = true }),
+          callback = restore_copilot_chat_window,
         })
 
         -- VimEnter で自動オープン
@@ -619,7 +718,49 @@ require('lazy').setup({
 
         -- キーマップ
         vim.keymap.set('n', '<leader>co', '<Cmd>CopilotChatToggle<CR>', { desc = 'Copilot Chat' })
-        vim.keymap.set('n', '<leader>cs', '<Cmd>terminal copilot<CR>', { desc = 'Copilot CLI' })
+        vim.keymap.set('n', '<leader>cs', function()
+          -- 対象ウィンドウを探す（neo-tree / copilot-chat / terminal は使わない）
+          local function is_file_window(win)
+            local buf = vim.api.nvim_win_get_buf(win)
+            if not vim.api.nvim_buf_is_valid(buf) then
+              return false
+            end
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            local bt = vim.api.nvim_buf_get_option(buf, 'buftype')
+            return ft ~= 'neo-tree' and ft ~= 'copilot-chat' and bt == ''
+          end
+
+          local target_win = nil
+          local current_win = vim.api.nvim_get_current_win()
+          if is_file_window(current_win) then
+            target_win = current_win
+          else
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+          end
+
+          if not target_win then
+            vim.notify('Copilot CLI: 通常のファイルペインが見つかりません', vim.log.levels.WARN)
+            return
+          end
+
+          if target_win ~= current_win then
+            vim.api.nvim_set_current_win(target_win)
+          end
+
+          -- 対象ウィンドウでCopilot CLIをターミナルとして起動
+          vim.cmd('terminal copilot')
+          local term_buf = vim.api.nvim_get_current_buf()
+          vim.b.copilot_cli = true
+          vim.bo[term_buf].bufhidden = 'hide'
+          pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
+          pcall(vim.api.nvim_win_set_var, target_win, 'copilot_cli_window', true)
+          vim.g.copilot_cli_win = target_win
+        end, { desc = 'Copilot CLI' })
         vim.keymap.set('n', '<leader>cB', function()
           require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
         end, { desc = 'Copilot: バッファ質問' })

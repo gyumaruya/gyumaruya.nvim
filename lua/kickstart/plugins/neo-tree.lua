@@ -32,6 +32,40 @@ return {
       },
       window = {
         mappings = {
+          ['<CR>'] = function(state)
+            local node = state.tree:get_node()
+            if not node or not node.path or node.type == 'message' then
+              return
+            end
+
+            local function is_file_window(win)
+              local buf = vim.api.nvim_win_get_buf(win)
+              if not vim.api.nvim_buf_is_valid(buf) then
+                return false
+              end
+              local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+              local bt = vim.api.nvim_buf_get_option(buf, 'buftype')
+              local ok, is_cli = pcall(vim.api.nvim_win_get_var, win, 'copilot_cli_window')
+              return ft ~= 'copilot-chat' and ft ~= 'neo-tree' and bt == '' and not (ok and is_cli)
+            end
+
+            local target_win = nil
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+            if not target_win and vim.g.copilot_cli_win then
+              target_win = vim.g.copilot_cli_win
+            end
+
+            if target_win then
+              vim.api.nvim_set_current_win(target_win)
+            end
+
+            require('neo-tree.sources.filesystem.commands').open(state)
+          end,
           -- ダブルクリック時、実ファイルがある場合のみ開く。Copilot Chat/Neo-tree以外のウィンドウへフォーカスを移してから開く
           ['<2-LeftMouse>'] = function(state)
             local node = state.tree:get_node()
@@ -40,15 +74,29 @@ return {
             end
 
             -- Copilot Chat や Neo-tree 以外のウィンドウを選んでおく
-            for _, w in ipairs(vim.api.nvim_list_wins()) do
-              local buf = vim.api.nvim_win_get_buf(w)
-              if vim.api.nvim_buf_is_valid(buf) then
-                local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
-                if ft ~= 'copilot-chat' and ft ~= 'neo-tree' then
-                  vim.api.nvim_set_current_win(w)
-                  break
-                end
+            local function is_file_window(win)
+              local buf = vim.api.nvim_win_get_buf(win)
+              if not vim.api.nvim_buf_is_valid(buf) then
+                return false
               end
+              local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+              local bt = vim.api.nvim_buf_get_option(buf, 'buftype')
+              local ok, is_cli = pcall(vim.api.nvim_win_get_var, win, 'copilot_cli_window')
+              return ft ~= 'copilot-chat' and ft ~= 'neo-tree' and bt == '' and not (ok and is_cli)
+            end
+
+            local target_win = nil
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+            if not target_win and vim.g.copilot_cli_win then
+              target_win = vim.g.copilot_cli_win
+            end
+            if target_win then
+              vim.api.nvim_set_current_win(target_win)
             end
 
             require('neo-tree.sources.filesystem.commands').open(state)

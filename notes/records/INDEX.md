@@ -24,6 +24,7 @@
 | 2026-01-11 | [2026-01-11-neo-tree-buffer-fix.md](2026-01-11-neo-tree-buffer-fix.md) | バグ修正 | Bufferlineタブクローズ時のNeo-tree幅異常拡大を修正 |
 | 2026-01-11 | [2026-01-11-copilot-chat-integration.md](2026-01-11-copilot-chat-integration.md) | プラグイン追加・ウィンドウ管理 | Copilot Chat 右ペイン導入・ウィンドウレイアウト保護・Neo-tree ダブルクリック改善 |
 | 2026-01-11 | [2026-01-11-copilot-chat-focus-fix.md](2026-01-11-copilot-chat-focus-fix.md) | バグ修正・保護再設計 | Copilot Chat ペインのフォーカス保護を再設計（BufWinEnterで誤表示抑止） |
+| 2026-01-11 | [2026-01-11-copilot-window-protection-redesign.md](2026-01-11-copilot-window-protection-redesign.md) | 包括的な再設計 | winfixbuf使用・ウィンドウ復元ロジック・CLI共存・Neo-tree Enter対応 |
 
 ---
 
