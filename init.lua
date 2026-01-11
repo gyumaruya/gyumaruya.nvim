@@ -992,12 +992,12 @@ require('lazy').setup({
   --  以下は、Kickstartリポジトリに含めたプラグインの例です。
   --  以下の行のコメントを外して有効にしてください（nvimを再起動する必要があります）。
   --
-  -- require 'kickstart.plugins.debug',
-  -- require 'kickstart.plugins.indent_line',
-  -- require 'kickstart.plugins.lint',
-  -- require 'kickstart.plugins.autopairs',
-  -- require 'kickstart.plugins.neo-tree',
-  -- require 'kickstart.plugins.gitsigns', -- gitsigns推奨キーマップを追加
+  require 'kickstart.plugins.debug',
+  require 'kickstart.plugins.indent_line',
+  require 'kickstart.plugins.lint',
+  require 'kickstart.plugins.autopairs',
+  require 'kickstart.plugins.neo-tree',
+  require 'kickstart.plugins.gitsigns', -- gitsigns推奨キーマップを追加
 
   -- 注意: 以下のimportは、`lua/custom/plugins/*.lua` から独自のプラグイン、設定などを自動的に追加できます
   --    これが設定をモジュール化する最も簡単な方法です。
