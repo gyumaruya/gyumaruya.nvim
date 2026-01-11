@@ -184,12 +184,14 @@ vim.o.confirm = true
 
 -- [[ グローバルなクローズボタン（右上） ]]
 -- winbarに全体を閉じるボタンを設定
-vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWinEnter' }, {
+vim.api.nvim_create_autocmd('BufEnter', {
   pattern = '*',
   callback = function()
-    -- neo-tree、telescope、特殊バッファは除外
+    -- 特殊バッファ、popup、telescope は除外
     local ft = vim.bo.filetype
-    if ft == 'neo-tree' or ft == 'TelescopePrompt' or ft == 'lazy' or ft == 'mason' or ft == 'help' then
+    local buftype = vim.bo.buftype
+    if ft == 'neo-tree' or ft == 'TelescopePrompt' or ft == 'lazy' or ft == 'mason' or ft == 'help' 
+       or ft == 'toggleterm' or ft == 'lazygit' or buftype == 'nofile' or buftype == 'nowrite' then
       return
     end
     
@@ -330,6 +332,18 @@ require('lazy').setup({
         changedelete = { text = '~' },
       },
     },
+  },
+
+  {
+    'kdheepak/lazygit.nvim',
+    cmd = { 'LazyGit', 'LazyGitCurrentFile', 'LazyGitFilter', 'LazyGitFilterCurrentFile' },
+    dependencies = { 'nvim-lua/plenary.nvim' },
+    keys = {
+      { '<leader>gg', '<cmd>LazyGit<CR>', desc = '[G]it UI (LazyGit)' },
+    },
+    config = function()
+      vim.g.lazygit_use_neovim_remote = true
+    end,
   },
 
   -- 注意: プラグインは読み込まれたときにLuaコードを実行するように設定することもできます
