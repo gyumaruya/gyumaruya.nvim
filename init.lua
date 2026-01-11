@@ -310,7 +310,7 @@ require('lazy').setup({
     opts = {
       -- キーを押してからwhich-keyを開くまでの遅延（ミリ秒）
       -- この設定は vim.o.timeoutlen とは独立しています
-      delay = 0,
+      delay = 500, -- マウス操作の誤認識を避けるため遅延を増加
       icons = {
         -- Nerd Fontを使っている場合はアイコンマッピングをtrueに設定
         mappings = vim.g.have_nerd_font,
