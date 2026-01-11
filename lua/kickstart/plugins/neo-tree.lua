@@ -1,47 +1,4 @@
--- Neo-tree is a Neovim plugin to browse the file system
--- https://github.com/nvim-neo-tree/neo-tree.nvim
-
 return {
   'nvim-neo-tree/neo-tree.nvim',
-  version = '*',
-  dependencies = {
-    'nvim-lua/plenary.nvim',
-    'nvim-tree/nvim-web-devicons', -- not strictly required, but recommended
-    'MunifTanjim/nui.nvim',
-  },
-  lazy = false,
-  keys = {
-    { '\\', ':Neotree toggle<CR>', desc = 'NeoTree toggle', silent = true },
-  },
-  opts = {
-    close_if_last_window = false, -- 最後のウィンドウでも閉じない
-    popup_border_style = 'rounded',
-    enable_git_status = true,
-    enable_diagnostics = true,
-    window = {
-      position = 'left',
-      width = 30,
-    },
-    filesystem = {
-      follow_current_file = {
-        enabled = true, -- 現在のファイルを自動的に表示
-      },
-      window = {
-        mappings = {
-          ['\\'] = 'close_window',
-        },
-      },
-    },
-  },
-  -- Neovim起動時に自動的にNeo-treeを開く
-  init = function()
-    vim.api.nvim_create_autocmd('VimEnter', {
-      callback = function()
-        -- ディレクトリで開いた場合やファイル名なしで開いた場合のみ自動的に開く
-        if vim.fn.argc() == 0 or vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
-          require('neo-tree.command').execute({ action = 'show' })
-        end
-      end,
-    })
-  end,
+  enabled = false,
 }

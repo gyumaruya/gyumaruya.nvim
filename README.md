@@ -55,6 +55,37 @@ NeovimをVSCodeのようなIDEとして使用します。
 
 ---
 
+## ファイルファインダー / マネージャ
+
+- 本設定では、サイドバー型のNeo-treeを無効化し、ターミナル型ファイルマネージャのYaziを`yazi.nvim`経由で利用します。
+- 左側に常時表示したい要望に合わせて、Yaziのフローティングウィンドウを左端に固定する設定を導入しています。
+
+### 依存パッケージ
+
+macOSでは以下でYazi本体をインストールしてください:
+
+```bash
+brew install yazi
+```
+
+### キーマップ
+
+- `\\`: Yaziのトグル表示（以前のNeo-treeトグルに相当）
+- `<leader>-`: 現在ファイル位置でYaziを開く
+- `<leader>cw`: 作業ディレクトリでYaziを開く
+
+### 設定ファイル
+
+- [lua/kickstart/plugins/yazi.lua](lua/kickstart/plugins/yazi.lua) にウィンドウ位置（左端固定）などの設定を記述しています。
+
+### プラグイン同期
+
+Neovim内で以下を実行してプラグインを同期します:
+
+```bash
+:Lazy sync
+```
+
 ## はじめに
 
 このNeovim設定の特徴:
