@@ -883,6 +883,62 @@ require('lazy').setup({
     },
   },
 
+  { -- タブバー（複数ファイルの表示・切り替え）
+    'akinsho/bufferline.nvim',
+    version = '*',
+    dependencies = 'nvim-tree/nvim-web-devicons',
+    event = 'VimEnter',
+    opts = {
+      options = {
+        mode = 'buffers',
+        -- Nerd Fontを使っている場合
+        indicator = vim.g.have_nerd_font and { style = 'icon' } or { style = 'underline' },
+        buffer_close_icon = vim.g.have_nerd_font and '󰅖' or '✕',
+        modified_icon = vim.g.have_nerd_font and '●' or '●',
+        close_icon = vim.g.have_nerd_font and '󰅙' or '✕',
+        left_trunc_marker = vim.g.have_nerd_font and '󰅪' or '<',
+        right_trunc_marker = vim.g.have_nerd_font and '󰅫' or '>',
+        max_name_length = 18,
+        max_prefix_length = 15,
+        tab_size = 18,
+        diagnostics = 'nvim_lsp',
+        diagnostics_indicator = function(count, level)
+          local icon = level:match 'error' and ' ' or ' '
+          return ' ' .. icon .. count
+        end,
+        separator_style = 'slant',
+        enforce_regular_tabs = false,
+        always_show_bufferline = true,
+        hover = {
+          enabled = true,
+          delay = 200,
+          reveal = { 'close' },
+        },
+        offsets = {
+          {
+            filetype = 'neo-tree',
+            text = 'Neo-tree',
+            highlight = 'Directory',
+            text_align = 'left',
+          },
+        },
+      },
+    },
+    config = function(_, opts)
+      require('bufferline').setup(opts)
+      -- バッファ切り替えのキーマップ
+      vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLineMovePrev<CR>', { desc = 'バッファを左に移動' })
+      vim.keymap.set('n', '<leader>bn', '<Cmd>BufferLineMoveNext<CR>', { desc = 'バッファを右に移動' })
+      vim.keymap.set('n', '<leader>bc', '<Cmd>bdelete<CR>', { desc = 'バッファを閉じる' })
+      -- タブ番号でダイレクトアクセス
+      for i = 1, 9 do
+        vim.keymap.set('n', '<leader>' .. i, function()
+          require('bufferline').go_to_buffer(i, true)
+        end, { desc = 'バッファ ' .. i .. ' に移動' })
+      end
+    end,
+  },
+
   { -- 別のカラースキームに簡単に変更できます
     -- 以下のカラースキームプラグインの名前を変更してから、
     -- configのコマンドをそのカラースキームの名前に変更してください

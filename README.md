@@ -32,6 +32,7 @@ NeovimをVSCodeのようなIDEとして使用します。
 | go | ⚠️ | (Go開発時に必要) |
 | tree-sitter CLI | ✅ | tree-sitter 0.26.3 |
 | Neovim | ✅ | NVIM v0.11.5 |
+| markdownlint-cli | ✅ | v0.47.0 |
 
 **実行環境:** macOS (Darwin arm64)  
 **確認日:** 2026年01月10日
