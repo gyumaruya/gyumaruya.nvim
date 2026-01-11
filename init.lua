@@ -91,7 +91,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- ターミナルでNerd Fontをインストールして選択している場合はtrueに設定
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ オプション設定 ]]
 -- 参照: `:help vim.o`
