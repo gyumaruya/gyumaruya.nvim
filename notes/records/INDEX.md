@@ -18,6 +18,7 @@
 | 2026-01-11 | [2026-01-11-bufferline-and-fixes.md](2026-01-11-bufferline-and-fixes.md) | プラグイン追加・修正 | Bufferlineタブバー追加・マークダウンリント修正・配置調整 |
 | 2026-01-11 | [2026-01-11-scroll-smoothing-and-flicker-fix.md](2026-01-11-scroll-smoothing-and-flicker-fix.md) | UI改善・設定 | スクロール1行刻み化・描画フリッカー防止・検索ハイライトをスクロールバーへ統合 |
 | 2026-01-11 | [2026-01-11-terminal-tabs-guard.md](2026-01-11-terminal-tabs-guard.md) | バグ修正 | Terminalタブのアクティブクリック時の再オープン防止・分割増殖抑止 |
+| 2026-01-11 | [2026-01-11-global-quit-button.md](2026-01-11-global-quit-button.md) | UI機能追加 | 右上に全体終了ボタン追加（winbarクリック操作） |
 
 ---
 

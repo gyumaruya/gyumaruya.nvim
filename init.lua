@@ -182,6 +182,32 @@ vim.o.scrolloff = 10
 -- 参照: `:help 'confirm'`
 vim.o.confirm = true
 
+-- [[ グローバルなクローズボタン（右上） ]]
+-- winbarに全体を閉じるボタンを設定
+vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWinEnter' }, {
+  pattern = '*',
+  callback = function()
+    -- neo-tree、telescope、特殊バッファは除外
+    local ft = vim.bo.filetype
+    if ft == 'neo-tree' or ft == 'TelescopePrompt' or ft == 'lazy' or ft == 'mason' or ft == 'help' then
+      return
+    end
+    
+    local close_icon = vim.g.have_nerd_font and '󰅙' or '✕'
+    -- パディングを追加してボタンを大きく、少し左側に配置
+    vim.wo.winbar = '%=%#ErrorMsg#%' .. vim.fn.line('w$') .. '@QuitAllClick@  ' .. close_icon .. ' %X%* '
+  end,
+})
+
+-- クリックハンドラーを定義
+vim.cmd [[
+  function! QuitAllClick(minwid, clicks, button, mods)
+    if a:button ==# 'l'
+      qa
+    endif
+  endfunction
+]]
+
 -- [[ 基本的なキーマップ ]]
 --  参照: `:help vim.keymap.set()`
 
