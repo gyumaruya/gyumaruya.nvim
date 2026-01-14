@@ -1564,7 +1564,16 @@ require('lazy').setup({
         end
       end
       vim.api.nvim_create_autocmd({ 'TermOpen', 'WinEnter', 'BufWinEnter', 'BufEnter' }, {
-        callback = set_terminal_winbar,
+        callback = function()
+          set_terminal_winbar()
+          if vim.bo.buftype == 'terminal' then
+            vim.schedule(function()
+              if vim.bo.buftype == 'terminal' then
+                vim.cmd('startinsert')
+              end
+            end)
+          end
+        end,
       })
     end,
   },
