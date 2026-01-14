@@ -285,6 +285,21 @@ end
 local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
+-- [[ ターミナルペイン高速化設定 ]]
+vim.api.nvim_create_autocmd('TermOpen', {
+  callback = function()
+    vim.bo.syntax = ''
+    if pcall(require, 'nvim-treesitter') then pcall(vim.treesitter.stop) end
+    pcall(vim.cmd, 'LspStop')
+    vim.wo.number = false
+    vim.wo.relativenumber = false
+    vim.wo.signcolumn = 'no'
+    vim.wo.cursorline = false
+    vim.wo.foldenable = false
+    vim.bo.scrollback = 5000
+  end,
+})
+
 -- [[ プラグインを設定してインストール ]]
 --
 --  プラグインの現在のステータスを確認するには、以下を実行します
@@ -752,14 +767,9 @@ require('lazy').setup({
             vim.api.nvim_set_current_win(target_win)
           end
 
-          -- 対象ウィンドウでCopilot CLIをターミナルとして起動
-          vim.cmd('terminal copilot')
-          local term_buf = vim.api.nvim_get_current_buf()
-          vim.b.copilot_cli = true
-          vim.bo[term_buf].bufhidden = 'hide'
-          pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
-          pcall(vim.api.nvim_win_set_var, target_win, 'copilot_cli_window', true)
-          vim.g.copilot_cli_win = target_win
+          -- 対象ウィンドウでCopilot CLIをAlacrittyで起動
+          vim.fn.jobstart({'alacritty', '-e', 'copilot'}, {detach=true})
+          -- Copilot CLIウィンドウ管理は不要
         end, { desc = 'Copilot CLI' })
         vim.keymap.set('n', '<leader>cB', function()
           require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
@@ -1386,81 +1396,53 @@ require('lazy').setup({
         close_on_exit = true,
         shell = vim.o.shell,
       }
-      
-      local toggleterm = require('toggleterm')
+
+      -- ターミナル管理用の変数
       local Terminal = require('toggleterm.terminal').Terminal
-      local current_terminal = 1
-      local terminal_count = 1
       local terms = {}
       local alive = {}
+      local terminal_count = 1
+      local current_terminal = 1
       local term_winid = nil
 
+      -- ターミナル作成関数
+      local function create_terminal(id)
+        if not terms[id] then
+          terms[id] = Terminal:new({
+            count = id,
+            direction = 'horizontal',
+            on_exit = function()
+              alive[id] = false
+            end,
+          })
+          alive[id] = true
+        end
+        return terms[id]
+      end
+
+      -- ターミナルウィンドウの確保
       local function ensure_term_window()
         if term_winid and vim.api.nvim_win_is_valid(term_winid) then
           vim.api.nvim_set_current_win(term_winid)
-          return true
         end
-        return false
       end
 
-      -- 前方宣言: on_exit内から参照されるため
-      local switch_terminal
-
-      local function create_terminal(id)
-        if terms[id] then
-          return terms[id]
-        end
-        terms[id] = Terminal:new({
-          id = id,
-          direction = 'horizontal',
-          on_open = function(t)
-            alive[id] = true
-            current_terminal = id
-            term_winid = vim.api.nvim_get_current_win()
-            vim.cmd 'startinsert'
-            vim.cmd 'redrawstatus'
-          end,
-          on_exit = function(t, job, exit_code, _)
-            alive[id] = false
-            if current_terminal == id then
-              for offset = 1, terminal_count do
-                local next_id = ((id - 1 + offset) % terminal_count) + 1
-                if alive[next_id] and terms[next_id] then
-                  -- 次の生存ターミナルを同一ウィンドウで開く
-                  ensure_term_window()
-                  terms[next_id]:open()
-                  current_terminal = next_id
-                  break
-                end
-              end
-              vim.cmd 'redrawstatus'
-            end
-          end,
-        })
-        return terms[id]
-      end
-      
-      -- ターミナルを切り替える関数（前のを閉じて新しいのを開く）
+      -- ターミナル切り替え関数
       local function switch_terminal(id)
-        -- 既にアクティブなターミナルをクリックした場合は何もしない（ウィンドウだけ再フォーカス）
-        if current_terminal == id then
-          ensure_term_window()
-          return
-        end
-        if current_terminal ~= id and terms[current_terminal] and alive[current_terminal] then
+        if current_terminal ~= nil and terms[current_terminal] and alive[current_terminal] then
           terms[current_terminal]:close()
         end
         local term = create_terminal(id)
         ensure_term_window()
         term:open()
         current_terminal = id
-        alive[id] = true
+        vim.cmd 'redrawstatus'
       end
-      
-      -- 複数ターミナルのキーマップ
-      vim.keymap.set('n', '<leader>t1', function() switch_terminal(1) end, { desc = 'ターミナル 1' })
-      vim.keymap.set('n', '<leader>t2', function() switch_terminal(2) end, { desc = 'ターミナル 2' })
-      vim.keymap.set('n', '<leader>t3', function() switch_terminal(3) end, { desc = 'ターミナル 3' })
+
+      -- Alacrittyで新しい外部端末を開く
+      vim.keymap.set('n', '<leader>ta', function()
+        vim.fn.jobstart({'alacritty'}, {detach=true})
+      end, { desc = 'Alacrittyで新端末'})
       
       -- ターミナルモード内でのタブ切り替え
       vim.keymap.set('t', '<C-n>', function()
