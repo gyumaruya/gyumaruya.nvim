@@ -148,14 +148,58 @@ end
 function M.rebalance_all()
   local state = require('custom.pane_manager.state')
   
-  -- 各ペインに制約を再適用（順序が重要: 左→右→下）
-  local order = { 'neotree', 'copilot_chat', 'terminal' }
+  -- 画面幅を取得
+  local total_width = vim.o.columns
   
-  for _, pane_type in ipairs(order) do
-    local pane_state = state.get(pane_type)
-    if pane_state and pane_state.win and vim.api.nvim_win_is_valid(pane_state.win) then
-      M.apply_constraint(pane_state.win, pane_type)
-    end
+  -- 各ペインの目標幅
+  local neotree_target = M.constraints.neotree.width or 30
+  local copilot_target = M.constraints.copilot_chat.width or 50
+  
+  -- ペインの存在を確認
+  local neotree_state = state.get('neotree')
+  local copilot_state = state.get('copilot_chat')
+  local neotree_exists = neotree_state and neotree_state.win and vim.api.nvim_win_is_valid(neotree_state.win)
+  local copilot_exists = copilot_state and copilot_state.win and vim.api.nvim_win_is_valid(copilot_state.win)
+  
+  -- 最小ファイルウィンドウ幅（少なくとも10列は確保）
+  local min_file_width = 10
+  -- 区切り線の幅（各ペインごとに1列）
+  local separator_count = (neotree_exists and 1 or 0) + (copilot_exists and 1 or 0)
+  
+  -- 使用可能な幅から必要な幅を計算
+  local required_width = 0
+  if neotree_exists then required_width = required_width + neotree_target end
+  if copilot_exists then required_width = required_width + copilot_target end
+  required_width = required_width + min_file_width + separator_count
+  
+  -- 画面幅が足りない場合、Copilot Chatの幅を縮小してNeo-treeを優先
+  local actual_copilot_width = copilot_target
+  if copilot_exists and required_width > total_width then
+    -- Neo-treeの幅を優先して確保
+    local available_for_copilot = total_width - (neotree_exists and neotree_target or 0) - min_file_width - separator_count
+    actual_copilot_width = math.max(20, available_for_copilot)  -- 最小20列
+  end
+  
+  -- Copilot Chatを先に設定（縮小された幅で）
+  if copilot_exists then
+    vim.api.nvim_win_set_width(copilot_state.win, actual_copilot_width)
+    vim.wo[copilot_state.win].winfixwidth = true
+  end
+  
+  -- Terminalの制約を適用
+  local terminal_state = state.get('terminal')
+  if terminal_state and terminal_state.win and vim.api.nvim_win_is_valid(terminal_state.win) then
+    M.apply_constraint(terminal_state.win, 'terminal')
+  end
+  
+  -- Neo-treeの幅を最後に適用（優先的に確保）
+  if neotree_exists then
+    vim.api.nvim_win_set_width(neotree_state.win, neotree_target)
+    vim.wo[neotree_state.win].winfixwidth = true
+    vim.wo[neotree_state.win].winfixheight = true
+    pcall(function()
+      vim.wo[neotree_state.win].winfixbuf = true
+    end)
   end
 end
 

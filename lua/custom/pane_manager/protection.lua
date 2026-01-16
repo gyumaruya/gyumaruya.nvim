@@ -219,6 +219,22 @@ end
 -- autocmd をセットアップ
 setup_winclosed_autocmd()
 
+---編集ウィンドウがなければ_split_doneをリセット（テスト用、手動呼び出し用）
+---@return boolean リセットされたか
+function M.check_and_reset_split_done()
+  if not M._split_done then
+    return false
+  end
+  if M._creating or M._restoring then
+    return false
+  end
+  if not has_editable_window(nil) then
+    M._split_done = false
+    return true
+  end
+  return false
+end
+
 ---ファイル編集用ウィンドウを取得または作成
 ---既存の編集可能ウィンドウがあればそれを使い、なければ1回だけ分割で作成
 ---@return number|nil, boolean ウィンドウID（失敗時nil）, 新規作成されたか

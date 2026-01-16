@@ -254,10 +254,8 @@ function M.register(pane_type, win, buf, opts)
   end
   
   -- 新しいペインが追加されたら全ペインのレイアウトを再計算
-  -- （既存ペインの幅を維持するため、vim.scheduleで遅延実行）
-  vim.schedule(function()
-    layout.rebalance_all()
-  end)
+  -- （既存ペインの幅を維持するため、同期的に即時実行）
+  layout.rebalance_all()
   
   -- キャッシュ無効化
   _cache.file_window_version = -1
