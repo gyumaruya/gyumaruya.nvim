@@ -37,6 +37,8 @@ M.get_file_win = registry.get_file_win
 M.lock_window = layout.apply_constraint
 M.unlock_window_buf = layout.unlock_buffer
 M.is_winfixbuf_window = layout.is_winfixbuf
+M.safe_set_buf = layout.safe_set_buf
+M.rebalance_all = layout.rebalance_all
 
 -- protection関数
 M.get_or_create_file_win = protection.get_or_create_file_win
@@ -44,13 +46,36 @@ M.safe_open_buffer = protection.safe_open_buffer
 M.ensure_editable_window = protection.ensure_editable_window
 M.open_file_in_file_window = protection.open_file_in_file_window
 M.restore_hijacked_windows = protection.restore_all
+M.safe_recreate_pane = protection.safe_recreate_pane
+M.close_pane = protection.close_pane
+
+-- state関数（トランザクション対応）
+M.begin_transaction = state.begin_transaction
+M.commit_transaction = state.commit_transaction
+M.rollback_transaction = state.rollback_transaction
+M.get_global_version = state.get_global_version
+M.snapshot = state.snapshot
+M.has_changed_since = state.has_changed_since
+
+-- registry関数（追加）
+M.validate_pane = registry.validate_pane
+M.validate_and_repair_all = registry.validate_and_repair_all
+M.clear_cache = registry.clear_cache
 
 ---ペインを登録
 ---@param pane_type string
 ---@param win number
 ---@param buf number|nil
-function M.register_pane(pane_type, win, buf)
-  registry.register(pane_type, win, buf)
+---@param opts table|nil
+function M.register_pane(pane_type, win, buf, opts)
+  registry.register(pane_type, win, buf, opts)
+end
+
+---ペインを解除
+---@param pane_type string
+---@param opts table|nil
+function M.unregister_pane(pane_type, opts)
+  registry.unregister(pane_type, opts)
 end
 
 ---autocmd用のウィンドウ保護を設定
@@ -159,12 +184,7 @@ end
 ---@param buf number
 ---@return boolean
 function M.safe_set_buffer(win, buf)
-  if not vim.api.nvim_win_is_valid(win) or not vim.api.nvim_buf_is_valid(buf) then
-    return false
-  end
-  layout.unlock_buffer(win)
-  vim.api.nvim_win_set_buf(win, buf)
-  return true
+  return layout.safe_set_buf(win, buf)
 end
 
 ---現在のウィンドウが特殊ペインなら、ファイルウィンドウにフォーカスを移す
@@ -181,6 +201,52 @@ function M.focus_file_window()
     return file_win
   end
   return nil
+end
+
+---デバッグ用: 現在の全ペイン状態を取得
+---@return table
+function M.debug_state()
+  local result = {
+    global_version = state.get_global_version(),
+    in_transaction = state._in_transaction,
+    panes = {},
+  }
+  
+  for pane_type, pane_state in pairs(state.panes) do
+    local valid, reason = registry.validate_pane(pane_type)
+    result.panes[pane_type] = {
+      win = pane_state.win,
+      buf = pane_state.buf,
+      visible = pane_state.visible,
+      locked = pane_state.locked,
+      version = pane_state.version,
+      valid = valid,
+      invalid_reason = reason,
+    }
+  end
+  
+  return result
+end
+
+---デバッグ用: 状態を出力
+function M.print_debug_state()
+  local debug_state = M.debug_state()
+  print('=== Pane Manager State ===')
+  print('Global version:', debug_state.global_version)
+  print('In transaction:', debug_state.in_transaction)
+  print('')
+  for pane_type, pane in pairs(debug_state.panes) do
+    print(string.format('[%s] win=%s buf=%s visible=%s locked=%s ver=%d valid=%s%s',
+      pane_type,
+      tostring(pane.win),
+      tostring(pane.buf),
+      tostring(pane.visible),
+      tostring(pane.locked),
+      pane.version,
+      tostring(pane.valid),
+      pane.invalid_reason and (' (' .. pane.invalid_reason .. ')') or ''
+    ))
+  end
 end
 
 return M

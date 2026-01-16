@@ -1200,21 +1200,22 @@ require('lazy').setup({
       },
     },
     config = function(_, opts)
-      local wm = require('custom.pane_manager')
-      
       -- bufferlineのon_clickをラップしてwinfixbuf保護を追加
       opts.options.left_mouse_command = function(bufnum)
-        local current_win = vim.api.nvim_get_current_win()
         local registry = require('custom.pane_manager.registry')
         
-        -- Copilotペイン上からのクリックは無視（分割を防止）
+        -- 現在アクティブなウィンドウがCopilotペインなら何もしない（分割を防止）
+        local current_win = vim.api.nvim_get_current_win()
         local copilot_win = registry.get_copilot_chat_win()
         if copilot_win and current_win == copilot_win then
           return
         end
         
-        -- 先に編集可能なファイルウィンドウを取得/作成して移動
-        local target_win = wm.get_or_create_file_win()
+        -- 既存のファイルウィンドウを取得（なければ何もしない）
+        local target_win = registry.get_file_win()
+        if not target_win then
+          return
+        end
         vim.api.nvim_set_current_win(target_win)
         -- バッファを開く
         if vim.api.nvim_buf_is_valid(bufnum) then
@@ -1244,7 +1245,7 @@ require('lazy').setup({
       vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLineMovePrev<CR>', { desc = 'バッファを左に移動' })
       vim.keymap.set('n', '<leader>bn', '<Cmd>BufferLineMoveNext<CR>', { desc = 'バッファを右に移動' })
       vim.keymap.set('n', '<leader>bc', '<Cmd>bdelete<CR>', { desc = 'バッファを閉じる' })
-      -- タブ番号でダイレクトアクセス（winfixbufペインから実行時はファイルウィンドウに移動）
+      -- タブ番号でダイレクトアクセス（Copilotペイン上からは無視、既存ウィンドウがなければ何もしない）
       for i = 1, 9 do
         vim.keymap.set('n', '<leader>' .. i, function()
           local current_win = vim.api.nvim_get_current_win()
@@ -1253,54 +1254,15 @@ require('lazy').setup({
           if copilot_win and current_win == copilot_win then
             return
           end
-          local target_win = wm.get_or_create_file_win()
+          -- 既存のファイルウィンドウを取得（なければ何もしない）
+          local target_win = require('custom.pane_manager.registry').get_file_win()
+          if not target_win then
+            return
+          end
           vim.api.nvim_set_current_win(target_win)
           require('bufferline').go_to_buffer(i, true)
         end, { desc = 'バッファ ' .. i .. ' に移動' })
       end
-      
-      -- マウスクリックやコマンドでのバッファ選択時もファイルウィンドウで開く
-      -- これはleft_mouse_commandで処理できなかった場合のフォールバック
-      -- 注意: pane_manager.setup_window_protection()の処理と重複しないよう、
-      --       ここでは「既存ファイルウィンドウへの移動のみ」を行い、新規作成はしない
-      vim.api.nvim_create_autocmd('BufWinEnter', {
-        group = vim.api.nvim_create_augroup('BufferlineWinfixbufProtection', { clear = true }),
-        callback = function(ev)
-          vim.schedule(function()
-            -- pane_managerが作成中なら何もしない
-            local protection = require('custom.pane_manager.protection')
-            if protection._creating or protection._restoring then
-              return
-            end
-            
-            local buf = ev.buf
-            if not vim.api.nvim_buf_is_valid(buf) then return end
-            local bt = vim.bo[buf].buftype
-            local ft = vim.bo[buf].filetype
-            -- 通常ファイルバッファのみ対象
-            if bt ~= '' or ft == 'neo-tree' or ft == 'copilot-chat' or ft == 'toggleterm' then
-              return
-            end
-            local win = vim.fn.bufwinid(buf)
-            if win < 0 or not vim.api.nvim_win_is_valid(win) then return end
-            -- winfixbufウィンドウに開かれた場合、既存のファイルウィンドウに移動（新規作成はしない）
-            if wm.is_winfixbuf_window(win) then
-              local registry = require('custom.pane_manager.registry')
-              local existing_file_win = registry.find_file_window(false)
-              if existing_file_win and vim.api.nvim_win_is_valid(existing_file_win) then
-                local filepath = vim.api.nvim_buf_get_name(buf)
-                vim.api.nvim_set_current_win(existing_file_win)
-                if filepath and filepath ~= '' then
-                  vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
-                elseif vim.api.nvim_buf_is_valid(buf) then
-                  vim.api.nvim_set_current_buf(buf)
-                end
-              end
-              -- 既存ウィンドウがなければ、left_mouse_commandかrestore_allが処理する
-            end
-          end)
-        end,
-      })
     end,
   },
 
