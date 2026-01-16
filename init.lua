@@ -285,6 +285,22 @@ end
 local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
+-- [[ ターミナルペイン高速化設定 ]]
+vim.api.nvim_create_autocmd('TermOpen', {
+  callback = function()
+    vim.bo.syntax = ''
+    if pcall(require, 'nvim-treesitter') then pcall(vim.treesitter.stop) end
+    pcall(vim.cmd, 'LspStop')
+    vim.wo.number = false
+    vim.wo.relativenumber = false
+    vim.wo.signcolumn = 'no'
+    vim.wo.cursorline = false
+    vim.wo.foldenable = false
+    vim.bo.scrollback = 5000
+  end,
+})
+
+
 -- [[ プラグインを設定してインストール ]]
 --
 --  プラグインの現在のステータスを確認するには、以下を実行します
@@ -543,140 +559,66 @@ require('lazy').setup({
       },
       config = function(_, opts)
         require('CopilotChat').setup(opts)
+        local wm = require('custom.pane_manager')
 
-        -- ウィンドウ幅固定
+        -- Copilot Chat ウィンドウの保護
         vim.api.nvim_create_autocmd('FileType', {
           pattern = 'copilot-chat',
           callback = function(ev)
-            local w = vim.fn.bufwinid(ev.buf)
-            if w > 0 then vim.api.nvim_win_set_option(w, 'winfixwidth', true) end
-          end,
-        })
-
-        -- Copilot Chat ペインを常に表示・フォーカス可能に保つ
-        -- 1) Copilot Chat の FileType でウィンドウ変数を付与
-        vim.api.nvim_create_autocmd('FileType', {
-          pattern = 'copilot-chat',
-          callback = function(ev)
-            local w = vim.fn.bufwinid(ev.buf)
-            if w > 0 then
-              vim.api.nvim_win_set_option(w, 'winfixwidth', true)
-              pcall(vim.api.nvim_win_set_option, w, 'winfixbuf', true)
-              pcall(vim.api.nvim_win_set_var, w, 'copilot_chat_window', true)
-              vim.g.copilot_chat_win = w
+            local win = vim.fn.bufwinid(ev.buf)
+            if win > 0 then
+              wm.lock_window(win, true)
+              vim.g.copilot_chat_win = win
             end
             vim.bo[ev.buf].bufhidden = 'hide'
             vim.g.copilot_chat_bufnr = ev.buf
           end,
         })
 
-        -- 2) そのウィンドウに通常バッファが表示されたら、通常ウィンドウへ誘導
+        -- Copilot Chat ウィンドウの乗っ取り検出・修復
         local function restore_copilot_chat_window()
           if vim.g.copilot_chat_restore_busy then
             return
           end
           vim.g.copilot_chat_restore_busy = true
 
-          pcall(function()
-            local function is_file_window(win)
-              local b = vim.api.nvim_win_get_buf(win)
-              if not vim.api.nvim_buf_is_valid(b) then
-                return false
-              end
-              local win_ft = vim.api.nvim_buf_get_option(b, 'filetype')
-              local win_bt = vim.api.nvim_buf_get_option(b, 'buftype')
-              return win_ft ~= 'copilot-chat' and win_ft ~= 'neo-tree' and win_bt == ''
-            end
-            local function is_copilot_cli_window(win)
-              local ok, is_cli = pcall(vim.api.nvim_win_get_var, win, 'copilot_cli_window')
-              return (ok and is_cli) or (vim.g.copilot_cli_win == win)
-            end
-            local function find_chat_buf()
+          vim.schedule(function()
+            pcall(function()
+              local chat_win = vim.g.copilot_chat_win
               local chat_buf = vim.g.copilot_chat_bufnr
-              if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
-                return chat_buf
-              end
-              for _, b in ipairs(vim.api.nvim_list_bufs()) do
-                if vim.api.nvim_buf_is_valid(b) then
-                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
-                  if ft == 'copilot-chat' then
-                    return b
-                  end
-                end
-              end
-              return nil
-            end
-            local function tag_chat_win(win)
-              if not vim.api.nvim_win_is_valid(win) then
+              
+              if not chat_win or not vim.api.nvim_win_is_valid(chat_win) then
+                vim.g.copilot_chat_restore_busy = false
                 return
               end
-              pcall(vim.api.nvim_win_set_var, win, 'copilot_chat_window', true)
-              pcall(vim.api.nvim_win_set_option, win, 'winfixbuf', true)
-              vim.g.copilot_chat_win = win
-            end
-
-            local chat_buf = find_chat_buf()
-            local chat_win = nil
-            local known_chat_win = vim.g.copilot_chat_win
-            if known_chat_win and vim.api.nvim_win_is_valid(known_chat_win) then
-              chat_win = known_chat_win
-            end
-            if not chat_win then
-              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-                local b = vim.api.nvim_win_get_buf(w)
-                if vim.api.nvim_buf_is_valid(b) then
-                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
-                  if ft == 'copilot-chat' then
-                    chat_win = w
-                    break
-                  end
+              
+              local current_buf = vim.api.nvim_win_get_buf(chat_win)
+              local current_ft = vim.bo[current_buf].filetype
+              
+              -- Copilot Chatウィンドウに別のバッファが表示されている場合
+              if current_ft ~= 'copilot-chat' then
+                -- 乗っ取ったバッファをファイルウィンドウに移動（既存ウィンドウのみ検索、新規作成しない）
+                local file_win = wm.get_file_win()
+                if not file_win or not vim.api.nvim_win_is_valid(file_win) then
+                  -- 既存ファイルウィンドウが見つからない場合は何もしない（分割を防ぐ）
+                  vim.g.copilot_chat_restore_busy = false
+                  return
+                end
+                
+                wm.unlock_window_buf(file_win)
+                vim.api.nvim_win_set_buf(file_win, current_buf)
+                vim.api.nvim_set_current_win(file_win)
+                
+                -- Copilot Chatバッファを復元
+                if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
+                  wm.unlock_window_buf(chat_win)
+                  vim.api.nvim_win_set_buf(chat_win, chat_buf)
+                  wm.lock_window(chat_win, true)
                 end
               end
-            end
-            if not chat_win then
-              return
-            end
-            tag_chat_win(chat_win)
-
-            local buf = vim.api.nvim_win_get_buf(chat_win)
-            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
-            if ft == 'copilot-chat' then
-              vim.g.copilot_chat_bufnr = buf
-              pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
-              return
-            end
-
-            local target_win = nil
-            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-              if w ~= chat_win and is_file_window(w) then
-                target_win = w
-                break
-              end
-            end
-            if not target_win then
-              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-                if w ~= chat_win and is_copilot_cli_window(w) then
-                  target_win = w
-                  break
-                end
-              end
-            end
-
-            if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
-              if vim.api.nvim_win_is_valid(chat_win) then
-                vim.api.nvim_win_set_buf(chat_win, chat_buf)
-                pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
-              end
-            end
-
-            if target_win and vim.api.nvim_win_is_valid(target_win) then
-              pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
-              vim.api.nvim_win_set_buf(target_win, buf)
-              vim.api.nvim_set_current_win(target_win)
-            end
+            end)
+            vim.g.copilot_chat_restore_busy = false
           end)
-
-          vim.g.copilot_chat_restore_busy = false
         end
 
         vim.api.nvim_create_autocmd('BufWinEnter', {
@@ -695,21 +637,14 @@ require('lazy').setup({
             if vim.g.copilot_chat_autostart ~= false then
               vim.schedule(function()
                 -- Neo-treeやCopilot Chat以外のウィンドウを選んでから開く
-                local target_win = nil
-                for _, w in ipairs(vim.api.nvim_list_wins()) do
-                  local ft = vim.api.nvim_buf_get_option(vim.api.nvim_win_get_buf(w), 'filetype')
-                  if ft ~= 'copilot-chat' and ft ~= 'neo-tree' then
-                    target_win = w
-                    break
-                  end
-                end
-                if target_win then vim.api.nvim_set_current_win(target_win) end
+                local file_win = wm.get_file_win()
+                if file_win then vim.api.nvim_set_current_win(file_win) end
 
                 pcall(require('CopilotChat').open)
 
                 -- フォーカスを元に戻す
-                if target_win and vim.api.nvim_win_is_valid(target_win) then
-                  vim.api.nvim_set_current_win(target_win)
+                if file_win and vim.api.nvim_win_is_valid(file_win) then
+                  vim.api.nvim_set_current_win(file_win)
                 end
               end)
             end
@@ -719,47 +654,38 @@ require('lazy').setup({
         -- キーマップ
         vim.keymap.set('n', '<leader>co', '<Cmd>CopilotChatToggle<CR>', { desc = 'Copilot Chat' })
         vim.keymap.set('n', '<leader>cs', function()
-          -- 対象ウィンドウを探す（neo-tree / copilot-chat / terminal は使わない）
-          local function is_file_window(win)
-            local buf = vim.api.nvim_win_get_buf(win)
-            if not vim.api.nvim_buf_is_valid(buf) then
-              return false
-            end
-            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
-            local bt = vim.api.nvim_buf_get_option(buf, 'buftype')
-            return ft ~= 'neo-tree' and ft ~= 'copilot-chat' and bt == ''
-          end
-
-          local target_win = nil
-          local current_win = vim.api.nvim_get_current_win()
-          if is_file_window(current_win) then
-            target_win = current_win
-          else
-            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-              if is_file_window(w) then
-                target_win = w
-                break
-              end
-            end
-          end
+          -- ファイルウィンドウを探す
+          local target_win = wm.get_file_win()
 
           if not target_win then
             vim.notify('Copilot CLI: 通常のファイルペインが見つかりません', vim.log.levels.WARN)
             return
           end
 
-          if target_win ~= current_win then
-            vim.api.nvim_set_current_win(target_win)
-          end
+          vim.api.nvim_set_current_win(target_win)
 
           -- 対象ウィンドウでCopilot CLIをターミナルとして起動
           vim.cmd('terminal copilot')
           local term_buf = vim.api.nvim_get_current_buf()
           vim.b.copilot_cli = true
           vim.bo[term_buf].bufhidden = 'hide'
-          pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
+          wm.unlock_window_buf(target_win)
           pcall(vim.api.nvim_win_set_var, target_win, 'copilot_cli_window', true)
           vim.g.copilot_cli_win = target_win
+
+          -- Copilot CLIターミナル終了時のクリーンアップ
+          vim.api.nvim_create_autocmd('TermClose', {
+            buffer = term_buf,
+            once = true,
+            callback = function()
+              vim.schedule(function()
+                -- グローバル変数をクリア
+                if vim.g.copilot_cli_win == target_win then
+                  vim.g.copilot_cli_win = nil
+                end
+              end)
+            end,
+          })
         end, { desc = 'Copilot CLI' })
         vim.keymap.set('n', '<leader>cB', function()
           require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
@@ -1274,6 +1200,28 @@ require('lazy').setup({
       },
     },
     config = function(_, opts)
+      local wm = require('custom.pane_manager')
+      
+      -- bufferlineのon_clickをラップしてwinfixbuf保護を追加
+      opts.options.left_mouse_command = function(bufnum)
+        local current_win = vim.api.nvim_get_current_win()
+        local registry = require('custom.pane_manager.registry')
+        
+        -- Copilotペイン上からのクリックは無視（分割を防止）
+        local copilot_win = registry.get_copilot_chat_win()
+        if copilot_win and current_win == copilot_win then
+          return
+        end
+        
+        -- 先に編集可能なファイルウィンドウを取得/作成して移動
+        local target_win = wm.get_or_create_file_win()
+        vim.api.nvim_set_current_win(target_win)
+        -- バッファを開く
+        if vim.api.nvim_buf_is_valid(bufnum) then
+          vim.api.nvim_set_current_buf(bufnum)
+        end
+      end
+      
       require('bufferline').setup(opts)
       
       -- バッファを閉じた後にneo-treeのレイアウトを保持する
@@ -1296,12 +1244,63 @@ require('lazy').setup({
       vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLineMovePrev<CR>', { desc = 'バッファを左に移動' })
       vim.keymap.set('n', '<leader>bn', '<Cmd>BufferLineMoveNext<CR>', { desc = 'バッファを右に移動' })
       vim.keymap.set('n', '<leader>bc', '<Cmd>bdelete<CR>', { desc = 'バッファを閉じる' })
-      -- タブ番号でダイレクトアクセス
+      -- タブ番号でダイレクトアクセス（winfixbufペインから実行時はファイルウィンドウに移動）
       for i = 1, 9 do
         vim.keymap.set('n', '<leader>' .. i, function()
+          local current_win = vim.api.nvim_get_current_win()
+          local copilot_win = require('custom.pane_manager.registry').get_copilot_chat_win()
+          -- Copilotペイン上からは分割を防止
+          if copilot_win and current_win == copilot_win then
+            return
+          end
+          local target_win = wm.get_or_create_file_win()
+          vim.api.nvim_set_current_win(target_win)
           require('bufferline').go_to_buffer(i, true)
         end, { desc = 'バッファ ' .. i .. ' に移動' })
       end
+      
+      -- マウスクリックやコマンドでのバッファ選択時もファイルウィンドウで開く
+      -- これはleft_mouse_commandで処理できなかった場合のフォールバック
+      -- 注意: pane_manager.setup_window_protection()の処理と重複しないよう、
+      --       ここでは「既存ファイルウィンドウへの移動のみ」を行い、新規作成はしない
+      vim.api.nvim_create_autocmd('BufWinEnter', {
+        group = vim.api.nvim_create_augroup('BufferlineWinfixbufProtection', { clear = true }),
+        callback = function(ev)
+          vim.schedule(function()
+            -- pane_managerが作成中なら何もしない
+            local protection = require('custom.pane_manager.protection')
+            if protection._creating or protection._restoring then
+              return
+            end
+            
+            local buf = ev.buf
+            if not vim.api.nvim_buf_is_valid(buf) then return end
+            local bt = vim.bo[buf].buftype
+            local ft = vim.bo[buf].filetype
+            -- 通常ファイルバッファのみ対象
+            if bt ~= '' or ft == 'neo-tree' or ft == 'copilot-chat' or ft == 'toggleterm' then
+              return
+            end
+            local win = vim.fn.bufwinid(buf)
+            if win < 0 or not vim.api.nvim_win_is_valid(win) then return end
+            -- winfixbufウィンドウに開かれた場合、既存のファイルウィンドウに移動（新規作成はしない）
+            if wm.is_winfixbuf_window(win) then
+              local registry = require('custom.pane_manager.registry')
+              local existing_file_win = registry.find_file_window(false)
+              if existing_file_win and vim.api.nvim_win_is_valid(existing_file_win) then
+                local filepath = vim.api.nvim_buf_get_name(buf)
+                vim.api.nvim_set_current_win(existing_file_win)
+                if filepath and filepath ~= '' then
+                  vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
+                elseif vim.api.nvim_buf_is_valid(buf) then
+                  vim.api.nvim_set_current_buf(buf)
+                end
+              end
+              -- 既存ウィンドウがなければ、left_mouse_commandかrestore_allが処理する
+            end
+          end)
+        end,
+      })
     end,
   },
 
@@ -1373,6 +1372,7 @@ require('lazy').setup({
     'akinsho/toggleterm.nvim',
     version = '*',
     config = function()
+      local wm = require('custom.pane_manager')
       require('toggleterm').setup {
         size = 15,
         open_mapping = nil, -- 手動で制御
@@ -1383,7 +1383,7 @@ require('lazy').setup({
         insert_mappings = true,
         persist_size = true,
         direction = 'horizontal',
-        close_on_exit = true,
+        close_on_exit = false, -- 個別管理: 1つの終了が他に影響しないようにする
         shell = vim.o.shell,
       }
       
@@ -1417,24 +1417,46 @@ require('lazy').setup({
             alive[id] = true
             current_terminal = id
             term_winid = vim.api.nvim_get_current_win()
+            vim.g.toggleterm_win = term_winid
+            -- ToggleTerm管理下のターミナルにwinbarを設定
+            vim.wo.winbar = "%{%v:lua.TerminalWinbar()%}"
+            -- ウィンドウを固定
+            wm.lock_window(term_winid, true)
             vim.cmd 'startinsert'
             vim.cmd 'redrawstatus'
           end,
           on_exit = function(t, job, exit_code, _)
-            alive[id] = false
-            if current_terminal == id then
-              for offset = 1, terminal_count do
-                local next_id = ((id - 1 + offset) % terminal_count) + 1
-                if alive[next_id] and terms[next_id] then
-                  -- 次の生存ターミナルを同一ウィンドウで開く
+            vim.schedule(function()
+              alive[id] = false
+              -- 終了したターミナルのバッファを削除（他ターミナルに影響しない）
+              if t.bufnr and vim.api.nvim_buf_is_valid(t.bufnr) then
+                vim.api.nvim_buf_delete(t.bufnr, { force = true })
+              end
+              terms[id] = nil  -- termsから削除して再作成可能にする
+              if current_terminal == id then
+                -- 次の生存ターミナルを探す
+                local found_next = false
+                for offset = 1, terminal_count do
+                  local next_id = ((id - 1 + offset) % terminal_count) + 1
+                  if alive[next_id] and terms[next_id] then
+                    -- 次の生存ターミナルを同一ウィンドウで開く
+                    ensure_term_window()
+                    terms[next_id]:open()
+                    current_terminal = next_id
+                    found_next = true
+                    break
+                  end
+                end
+                if not found_next then
+                  -- 全ターミナルが終了した場合、新規作成
+                  local term = create_terminal(1)
                   ensure_term_window()
-                  terms[next_id]:open()
-                  current_terminal = next_id
-                  break
+                  term:open()
+                  current_terminal = 1
                 end
               end
               vim.cmd 'redrawstatus'
-            end
+            end)
           end,
         })
         return terms[id]
@@ -1556,14 +1578,33 @@ require('lazy').setup({
         return table.concat(parts, "  ")
       end
 
-      -- ターミナルウィンドウにのみwinbarを設定
+      -- ToggleTermターミナルウィンドウにのみwinbarを再設定（ウィンドウ切り替え時）
       local function set_terminal_winbar()
-        if vim.bo.buftype == 'terminal' then
+        local buf = vim.api.nvim_get_current_buf()
+        local bt = vim.bo[buf].buftype
+        if bt ~= 'terminal' then
+          return
+        end
+        -- Copilot CLIターミナルは除外
+        if vim.b[buf].copilot_cli then
+          return
+        end
+        -- ToggleTerm管理下のターミナルかどうかをチェック
+        local is_managed = false
+        for _, t in pairs(terms) do
+          if t.bufnr == buf then
+            is_managed = true
+            break
+          end
+        end
+        if is_managed then
           vim.wo.winbar = "%{%v:lua.TerminalWinbar()%}"
           term_winid = vim.api.nvim_get_current_win()
+          vim.g.toggleterm_win = term_winid
+          wm.lock_window(term_winid, true)
         end
       end
-      vim.api.nvim_create_autocmd({ 'TermOpen', 'WinEnter', 'BufWinEnter', 'BufEnter' }, {
+      vim.api.nvim_create_autocmd({ 'WinEnter', 'BufWinEnter', 'BufEnter' }, {
         callback = set_terminal_winbar,
       })
     end,
@@ -1691,6 +1732,10 @@ require('lazy').setup({
 
 -- Load custom Terminal edit handler
 require 'custom.terminal_edit'
+
+-- Load pane manager for IDE-style pane management
+-- 旧window_managerはpane_managerに移行（後方互換性あり）
+require('custom.pane_manager').setup()
 
 -- この下の行は `modeline` と呼ばれています。`:help modeline` を参照してください
 -- vim: ts=2 sts=2 sw=2 et
