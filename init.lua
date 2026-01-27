@@ -1,7 +1,7 @@
 --[[
 
 =====================================================================
-==================== READ THIS BEFORE CONTINUING ====================
+==================== 続ける前にこれを読んでください ====================
 =====================================================================
 ========                                    .-----.          ========
 ========         .----------------------.   | === |          ========
@@ -20,213 +20,264 @@
 =====================================================================
 =====================================================================
 
-What is Kickstart?
+Kickstartとは？
 
-  Kickstart.nvim is *not* a distribution.
+  Kickstart.nvim はディストリビューションでは*ありません*。
 
-  Kickstart.nvim is a starting point for your own configuration.
-    The goal is that you can read every line of code, top-to-bottom, understand
-    what your configuration is doing, and modify it to suit your needs.
+  Kickstart.nvim は、あなた自身の設定の出発点です。
+    目標は、コードを上から下まで1行ずつ読んで、設定が何をしているかを理解し、
+    自分のニーズに合わせて修正できるようになることです。
 
-    Once you've done that, you can start exploring, configuring and tinkering to
-    make Neovim your own! That might mean leaving Kickstart just the way it is for a while
-    or immediately breaking it into modular pieces. It's up to you!
+    それができたら、探索、設定、調整を始めて、Neovimを自分のものにしましょう！
+    しばらくKickstartをそのまま使い続けるか、すぐにモジュール化するかは
+    あなた次第です！
 
-    If you don't know anything about Lua, I recommend taking some time to read through
-    a guide. One possible example which will only take 10-15 minutes:
+    Luaについて何も知らない場合は、ガイドを読むことをお勧めします。
+    例えば以下のガイドは10〜15分で読めます：
       - https://learnxinyminutes.com/docs/lua/
 
-    After understanding a bit more about Lua, you can use `:help lua-guide` as a
-    reference for how Neovim integrates Lua.
+    Luaについて少し理解したら、Neovim が Lua をどう統合しているかの
+    リファレンスとして `:help lua-guide` を使えます。
     - :help lua-guide
-    - (or HTML version): https://neovim.io/doc/user/lua-guide.html
+    - (HTML版): https://neovim.io/doc/user/lua-guide.html
 
-Kickstart Guide:
+Kickstart ガイド:
 
-  TODO: The very first thing you should do is to run the command `:Tutor` in Neovim.
+  TODO: 最初にすべきことは、Neovim で `:Tutor` コマンドを実行することです。
 
-    If you don't know what this means, type the following:
+    これが何を意味するかわからない場合は、以下のように入力してください：
       - <escape key>
       - :
       - Tutor
       - <enter key>
 
-    (If you already know the Neovim basics, you can skip this step.)
+    (Neovimの基本をすでに知っている場合は、このステップをスキップできます。)
 
-  Once you've completed that, you can continue working through **AND READING** the rest
-  of the kickstart init.lua.
+  それが完了したら、このinit.luaの残りの部分を**読みながら**作業を続けてください。
 
-  Next, run AND READ `:help`.
-    This will open up a help window with some basic information
-    about reading, navigating and searching the builtin help documentation.
+  次に、`:help` を実行して**読んでください**。
+    これにより、組み込みヘルプドキュメントの読み方、ナビゲート方法、
+    検索方法に関する基本情報を含むヘルプウィンドウが開きます。
 
-    This should be the first place you go to look when you're stuck or confused
-    with something. It's one of my favorite Neovim features.
+    これは、行き詰まったり混乱したりしたときに最初に見るべき場所です。
+    これは私のお気に入りのNeovim機能の1つです。
 
-    MOST IMPORTANTLY, we provide a keymap "<space>sh" to [s]earch the [h]elp documentation,
-    which is very useful when you're not exactly sure of what you're looking for.
+    最も重要なことは、「<space>sh」というキーマップで[h]elp ドキュメントを
+    [s]earchできることです。正確に何を探しているかわからないときに非常に便利です。
 
-  I have left several `:help X` comments throughout the init.lua
-    These are hints about where to find more information about the relevant settings,
-    plugins or Neovim features used in Kickstart.
+  このinit.lua全体に `:help X` というコメントを残してあります。
+    これらは、関連する設定、プラグイン、またはKickstartで使用される
+    Neovim機能に関する詳細情報をどこで見つけるかのヒントです。
 
-   NOTE: Look for lines like this
+   注意: このような行を探してください
 
-    Throughout the file. These are for you, the reader, to help you understand what is happening.
-    Feel free to delete them once you know what you're doing, but they should serve as a guide
-    for when you are first encountering a few different constructs in your Neovim config.
+    ファイル全体にわたって、あなた（読者）が何が起こっているかを理解するのを
+    助けるためのものです。何をしているかわかったら削除しても構いませんが、
+    Neovim設定でいくつかの異なる構造に初めて遭遇したときのガイドとして
+    役立つはずです。
 
-If you experience any errors while trying to install kickstart, run `:checkhealth` for more info.
+kickstartのインストール中にエラーが発生した場合は、`:checkhealth` を実行してください。
 
-I hope you enjoy your Neovim journey,
+あなたのNeovimの旅を楽しんでください。
 - TJ
 
-P.S. You can delete this when you're done too. It's your config now! :)
+P.S. これも完了したら削除できます。今やこれはあなたの設定です！ :)
 --]]
 
--- Set <space> as the leader key
--- See `:help mapleader`
---  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
+-- リーダーキーを <space> に設定
+-- 参照: `:help mapleader`
+--  注意: プラグインがロードされる前に設定する必要があります（そうしないと間違ったリーダーキーが使われます）
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+-- ターミナルでNerd Fontをインストールして選択している場合はtrueに設定
+vim.g.have_nerd_font = true
 
--- [[ Setting options ]]
--- See `:help vim.o`
--- NOTE: You can change these options as you wish!
---  For more options, you can see `:help option-list`
+-- [[ オプション設定 ]]
+-- 参照: `:help vim.o`
+-- 注意: これらのオプションは好きなように変更できます！
+--  その他のオプションについては `:help option-list` を参照してください
 
--- Make line numbers default
+-- 行番号をデフォルトで表示
 vim.o.number = true
--- You can also add relative line numbers, to help with jumping.
---  Experiment for yourself to see if you like it!
+-- 相対行番号を追加することもできます。ジャンプに役立ちます。
+--  気に入るか試してみてください！
 -- vim.o.relativenumber = true
 
--- Enable mouse mode, can be useful for resizing splits for example!
+-- マウスモードを有効化（例：分割のリサイズなどに便利）
 vim.o.mouse = 'a'
 
--- Don't show the mode, since it's already in the status line
-vim.o.showmode = false
+-- スクロール設定（マウスホイール時のスクロール行数）
+vim.o.scroll = 1 -- 1行ずつスクロール（最も滑らか）
+vim.o.scrolloff = 10
 
--- Sync clipboard between OS and Neovim.
---  Schedule the setting after `UiEnter` because it can increase startup-time.
---  Remove this option if you want your OS clipboard to remain independent.
---  See `:help 'clipboard'`
+-- 画面フリッカー対策
+vim.o.lazyredraw = true -- 実行中のマクロの再描画を遅延
+vim.o.synmaxcol = 200 -- シンタックスハイライトの最大列数（長い行でのスローダウン防止）
+vim.o.updatetime = 100 -- キャッシュ更新間隔
+-- マウスホイールで1行ずつスクロール（最も滑らか）
+vim.keymap.set('n', '<ScrollWheelUp>', '<C-y>', { noremap = true })
+vim.keymap.set('n', '<ScrollWheelDown>', '<C-e>', { noremap = true })
+vim.keymap.set('v', '<ScrollWheelUp>', '<C-y>', { noremap = true })
+vim.keymap.set('v', '<ScrollWheelDown>', '<C-e>', { noremap = true })
+vim.keymap.set('i', '<ScrollWheelUp>', '<C-o><C-y>', { noremap = true })
+vim.keymap.set('i', '<ScrollWheelDown>', '<C-o><C-e>', { noremap = true })
+
+-- スクロール時の更新頻度を上げる
+-- vim.o.updatetime = 100
+
+-- OSとNeovim間でクリップボードを同期
+--  `UiEnter`の後に設定をスケジュールします（起動時間が増加する可能性があるため）
+--  OSのクリップボードを独立させたい場合はこのオプションを削除してください
+--  参照: `:help 'clipboard'`
 vim.schedule(function()
   vim.o.clipboard = 'unnamedplus'
 end)
 
--- Enable break indent
+-- 折り返しインデントを有効化
 vim.o.breakindent = true
 
--- Save undo history
+-- アンドゥ履歴を保存
 vim.o.undofile = true
 
--- Case-insensitive searching UNLESS \C or one or more capital letters in the search term
+-- 検索語に\Cまたは1つ以上の大文字が含まれていない限り、大文字小文字を区別しない
 vim.o.ignorecase = true
 vim.o.smartcase = true
 
--- Keep signcolumn on by default
+-- サインカラムをデフォルトで表示
 vim.o.signcolumn = 'yes'
 
--- Decrease update time
+-- 更新時間を短縮
 vim.o.updatetime = 250
 
--- Decrease mapped sequence wait time
+-- マップされたシーケンスの待機時間を短縮
 vim.o.timeoutlen = 300
 
--- Configure how new splits should be opened
+-- 新しい分割の開き方を設定
 vim.o.splitright = true
 vim.o.splitbelow = true
 
--- Sets how neovim will display certain whitespace characters in the editor.
---  See `:help 'list'`
---  and `:help 'listchars'`
+-- エディタで特定の空白文字を表示する方法を設定
+--  参照: `:help 'list'`
+--  および `:help 'listchars'`
 --
---  Notice listchars is set using `vim.opt` instead of `vim.o`.
---  It is very similar to `vim.o` but offers an interface for conveniently interacting with tables.
---   See `:help lua-options`
---   and `:help lua-options-guide`
+--  listcharsは `vim.o` ではなく `vim.opt` を使って設定されています
+--  `vim.o` に非常に似ていますが、テーブルと便利にやり取りするためのインターフェイスを提供します
+--   参照: `:help lua-options`
+--   および `:help lua-options-guide`
 vim.o.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 
--- Preview substitutions live, as you type!
+-- 入力しながらライブで置換をプレビュー
 vim.o.inccommand = 'split'
 
--- Show which line your cursor is on
+-- カーソルがある行を表示
 vim.o.cursorline = true
 
--- Minimal number of screen lines to keep above and below the cursor.
+-- カーソルの上下に保持する最小画面行数
 vim.o.scrolloff = 10
 
--- if performing an operation that would fail due to unsaved changes in the buffer (like `:q`),
--- instead raise a dialog asking if you wish to save the current file(s)
--- See `:help 'confirm'`
+-- バッファに未保存の変更があるために失敗する操作（`:q` など）を実行しようとした場合、
+-- 現在のファイルを保存するかどうかを尋ねるダイアログを表示
+-- 参照: `:help 'confirm'`
 vim.o.confirm = true
 
--- [[ Basic Keymaps ]]
---  See `:help vim.keymap.set()`
+-- [[ グローバルなクローズボタン（右上） ]]
+-- winbarに全体を閉じるボタンを設定
+vim.api.nvim_create_autocmd('BufEnter', {
+  pattern = '*',
+  callback = function()
+    -- 特殊バッファ、popup、telescope は除外
+    local ft = vim.bo.filetype
+    local buftype = vim.bo.buftype
+    if ft == 'neo-tree' or ft == 'TelescopePrompt' or ft == 'lazy' or ft == 'mason' or ft == 'help' 
+       or ft == 'toggleterm' or ft == 'lazygit' or buftype == 'nofile' or buftype == 'nowrite' then
+      return
+    end
+    
+    local close_icon = vim.g.have_nerd_font and '󰅙' or '✕'
+    -- パディングを追加してボタンを大きく、少し左側に配置
+    vim.wo.winbar = '%=%#ErrorMsg#%' .. vim.fn.line('w$') .. '@QuitAllClick@  ' .. close_icon .. ' %X%* '
+  end,
+})
 
--- Clear highlights on search when pressing <Esc> in normal mode
---  See `:help hlsearch`
+-- クリックハンドラーを定義
+vim.cmd [[
+  function! QuitAllClick(minwid, clicks, button, mods)
+    if a:button ==# 'l'
+      qa
+    endif
+  endfunction
+]]
+
+-- [[ 基本的なキーマップ ]]
+--  参照: `:help vim.keymap.set()`
+
+-- ノーマルモードで <Esc> を押したときに検索ハイライトをクリア
+--  参照: `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
--- Diagnostic keymaps
-vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+-- 診断キーマップ
+vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = '[Q]uickfixリストを開く' })
 
--- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
--- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
--- is not what someone will guess without a bit more experience.
+-- 組み込みターミナルでターミナルモードを終了するためのショートカット
+-- もう少し見つけやすくしています。そうしないと、通常は <C-\><C-n> を押す必要があり、
+-- 少し経験がないと誰も推測できません
 --
--- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
--- or just use <C-\><C-n> to exit terminal mode
-vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+-- 注意: これはすべてのターミナルエミュレータ/tmux/などで機能するわけではありません
+-- 独自のマッピングを試すか、<C-\><C-n> を使ってターミナルモードを終了してください
+vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'ターミナルモードを終了' })
 
--- TIP: Disable arrow keys in normal mode
+-- ヒント: ノーマルモードで矢印キーを無効にする
 -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
 -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
 -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
 -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
--- Keybinds to make split navigation easier.
---  Use CTRL+<hjkl> to switch between windows
+-- 分割ナビゲーションを簡単にするキーバインド
+--  CTRL+<hjkl> を使ってウィンドウ間を切り替え
 --
---  See `:help wincmd` for a list of all window commands
-vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+--  すべてのウィンドウコマンドのリストについては `:help wincmd` を参照
+vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = '左のウィンドウにフォーカスを移動' })
+vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = '右のウィンドウにフォーカスを移動' })
+vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = '下のウィンドウにフォーカスを移動' })
+vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = '上のウィンドウにフォーカスを移動' })
 
--- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
--- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
--- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
--- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
--- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+-- 注意: 一部のターミナルではキーマップが衝突したり、異なるキーコードを送信できない場合があります
+-- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "ウィンドウを左に移動" })
+-- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "ウィンドウを右に移動" })
+-- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "ウィンドウを下に移動" })
+-- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "ウィンドウを上に移動" })
 
--- [[ Basic Autocommands ]]
---  See `:help lua-guide-autocommands`
+-- [[ 基本的なオートコマンド ]]
+--  参照: `:help lua-guide-autocommands`
 
--- Highlight when yanking (copying) text
---  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
+-- テキストをヤンク（コピー）するときにハイライト
+--  ノーマルモードで `yap` で試してみてください
+--  参照: `:help vim.hl.on_yank()`
 vim.api.nvim_create_autocmd('TextYankPost', {
-  desc = 'Highlight when yanking (copying) text',
+  desc = 'テキストをヤンク（コピー）するときにハイライト',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
   callback = function()
     vim.hl.on_yank()
   end,
 })
 
--- [[ Install `lazy.nvim` plugin manager ]]
---    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
+-- [[ `lazy.nvim` プラグインマネージャーをインストール ]]
+--    詳細は `:help lazy.nvim.txt` または https://github.com/folke/lazy.nvim を参照
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
+  -- lazy-lock.jsonのコミットハッシュに固定（個人用リポジトリのため、予測可能な動作を優先）
+  local lazyhash = '306a05526ada86a7b30af95c5cc81ffba93fef97' -- lazy-lock.jsonから
   local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
   if vim.v.shell_error ~= 0 then
     error('Error cloning lazy.nvim:\n' .. out)
+  end
+  -- 特定のコミットにチェックアウト
+  vim.fn.system { 'git', '-C', lazypath, 'checkout', lazyhash }
+  if vim.v.shell_error ~= 0 then
+    vim.notify('Warning: Failed to checkout lazy.nvim to specific commit', vim.log.levels.WARN)
   end
 end
 
@@ -234,44 +285,58 @@ end
 local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
--- [[ Configure and install plugins ]]
+-- [[ ターミナルペイン高速化設定 ]]
+vim.api.nvim_create_autocmd('TermOpen', {
+  callback = function()
+    vim.bo.syntax = ''
+    if pcall(require, 'nvim-treesitter') then pcall(vim.treesitter.stop) end
+    pcall(vim.cmd, 'LspStop')
+    vim.wo.number = false
+    vim.wo.relativenumber = false
+    vim.wo.signcolumn = 'no'
+    vim.wo.cursorline = false
+    vim.wo.foldenable = false
+    vim.bo.scrollback = 5000
+  end,
+})
+
+-- [[ プラグインを設定してインストール ]]
 --
---  To check the current status of your plugins, run
+--  プラグインの現在のステータスを確認するには、以下を実行します
 --    :Lazy
 --
---  You can press `?` in this menu for help. Use `:q` to close the window
+--  このメニューで `?` を押すとヘルプが表示されます。`:q` でウィンドウを閉じます
 --
---  To update plugins you can run
+--  プラグインを更新するには以下を実行します
 --    :Lazy update
 --
--- NOTE: Here is where you install your plugins.
+-- 注意: ここでプラグインをインストールします
 require('lazy').setup({
-  -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
-  'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
+  -- 注意: プラグインはリンクで追加できます（githubリポジトリの場合: 'owner/repo' リンク）
+  'NMAC427/guess-indent.nvim', -- tabstopとshiftwidthを自動検出
 
-  -- NOTE: Plugins can also be added by using a table,
-  -- with the first argument being the link and the following
-  -- keys can be used to configure plugin behavior/loading/etc.
+  -- 注意: プラグインはテーブルを使っても追加できます
+  -- 最初の引数がリンクで、以下のキーを使って
+  -- プラグインの動作/読み込み/などを設定できます
   --
-  -- Use `opts = {}` to automatically pass options to a plugin's `setup()` function, forcing the plugin to be loaded.
+  -- `opts = {}` を使うと、プラグインの `setup()` 関数にオプションを自動的に渡し、プラグインを強制的に読み込みます
   --
 
-  -- Alternatively, use `config = function() ... end` for full control over the configuration.
-  -- If you prefer to call `setup` explicitly, use:
+  -- または、設定を完全に制御するには `config = function() ... end` を使います
+  -- `setup` を明示的に呼び出したい場合は、次を使います：
   --    {
   --        'lewis6991/gitsigns.nvim',
   --        config = function()
   --            require('gitsigns').setup({
-  --                -- Your gitsigns configuration here
+  --                -- ここにgitsignsの設定
   --            })
   --        end,
   --    }
   --
-  -- Here is a more advanced example where we pass configuration
-  -- options to `gitsigns.nvim`.
+  -- これは、`gitsigns.nvim` に設定オプションを渡すより高度な例です
   --
-  -- See `:help gitsigns` to understand what the configuration keys do
-  { -- Adds git related signs to the gutter, as well as utilities for managing changes
+  -- 設定キーが何をするかを理解するには `:help gitsigns` を参照
+  { -- ガターにgit関連のサインを追加し、変更を管理するユーティリティを提供
     'lewis6991/gitsigns.nvim',
     opts = {
       signs = {
@@ -284,32 +349,45 @@ require('lazy').setup({
     },
   },
 
-  -- NOTE: Plugins can also be configured to run Lua code when they are loaded.
+  {
+    'kdheepak/lazygit.nvim',
+    cmd = { 'LazyGit', 'LazyGitCurrentFile', 'LazyGitFilter', 'LazyGitFilterCurrentFile' },
+    dependencies = { 'nvim-lua/plenary.nvim' },
+    keys = {
+      { '<leader>gg', '<cmd>LazyGit<CR>', desc = '[G]it UI (LazyGit)' },
+    },
+    config = function()
+      vim.g.lazygit_use_neovim_remote = true
+    end,
+  },
+
+  -- 注意: プラグインは読み込まれたときにLuaコードを実行するように設定することもできます
   --
-  -- This is often very useful to both group configuration, as well as handle
-  -- lazy loading plugins that don't need to be loaded immediately at startup.
+  -- これは、設定をグループ化したり、起動時にすぐに読み込む必要のないプラグインの
+  -- 遅延読み込みを処理したりするのに非常に便利です
   --
-  -- For example, in the following configuration, we use:
+  -- 例えば、以下の設定では次を使用します：
   --  event = 'VimEnter'
   --
-  -- which loads which-key before all the UI elements are loaded. Events can be
-  -- normal autocommands events (`:help autocmd-events`).
+  -- which-keyは、すべてのUI要素が読み込まれる前に読み込まれます。イベントは
+  -- 通常のオートコマンドイベントです（`:help autocmd-events`）
   --
-  -- Then, because we use the `opts` key (recommended), the configuration runs
-  -- after the plugin has been loaded as `require(MODULE).setup(opts)`.
+  -- そして、`opts` キー（推奨）を使用するため、設定は
+  -- プラグインが `require(MODULE).setup(opts)` として読み込まれた後に実行されます
 
-  { -- Useful plugin to show you pending keybinds.
+  { -- 保留中のキーバインドを表示する便利なプラグイン
     'folke/which-key.nvim',
-    event = 'VimEnter', -- Sets the loading event to 'VimEnter'
+    event = 'VimEnter', -- 読み込みイベントを 'VimEnter' に設定
     opts = {
-      -- delay between pressing a key and opening which-key (milliseconds)
-      -- this setting is independent of vim.o.timeoutlen
-      delay = 0,
+      -- キーを押してからwhich-keyを開くまでの遅延（ミリ秒）
+      -- この設定は vim.o.timeoutlen とは独立しています
+      delay = 500, -- マウス操作の誤認識を避けるため遅延を増加
       icons = {
-        -- set icon mappings to true if you have a Nerd Font
+        -- Nerd Fontを使っている場合はアイコンマッピングをtrueに設定
         mappings = vim.g.have_nerd_font,
-        -- If you are using a Nerd Font: set icons.keys to an empty table which will use the
-        -- default which-key.nvim defined Nerd Font icons, otherwise define a string table
+        -- Nerd Fontを使用している場合: icons.keysを空のテーブルに設定すると
+        -- which-key.nvimで定義されたデフォルトのNerd Fontアイコンが使用されます
+        -- そうでない場合は文字列テーブルを定義します
         keys = vim.g.have_nerd_font and {} or {
           Up = '<Up> ',
           Down = '<Down> ',
@@ -342,7 +420,7 @@ require('lazy').setup({
         },
       },
 
-      -- Document existing key chains
+      -- 既存のキーチェーンをドキュメント化
       spec = {
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
@@ -351,61 +429,61 @@ require('lazy').setup({
     },
   },
 
-  -- NOTE: Plugins can specify dependencies.
+  -- 注意: プラグインは依存関係を指定できます
   --
-  -- The dependencies are proper plugin specifications as well - anything
-  -- you do for a plugin at the top level, you can do for a dependency.
+  -- 依存関係も適切なプラグイン仕様です - トップレベルのプラグインで
+  -- 行うことは何でも、依存関係でも行えます
   --
-  -- Use the `dependencies` key to specify the dependencies of a particular plugin
+  -- 特定のプラグインの依存関係を指定するには `dependencies` キーを使用します
 
-  { -- Fuzzy Finder (files, lsp, etc)
+  { -- Fuzzy Finder（ファイル、lspなど）
     'nvim-telescope/telescope.nvim',
     event = 'VimEnter',
     dependencies = {
       'nvim-lua/plenary.nvim',
-      { -- If encountering errors, see telescope-fzf-native README for installation instructions
+      { -- エラーが発生した場合は、インストール手順についてtelescope-fzf-nativeのREADMEを参照
         'nvim-telescope/telescope-fzf-native.nvim',
 
-        -- `build` is used to run some command when the plugin is installed/updated.
-        -- This is only run then, not every time Neovim starts up.
+        -- `build` は、プラグインがインストール/更新されたときに実行されるコマンドです
+        -- これはそのときだけ実行され、Neovimが起動するたびには実行されません
         build = 'make',
 
-        -- `cond` is a condition used to determine whether this plugin should be
-        -- installed and loaded.
+        -- `cond` は、このプラグインをインストールして読み込むかどうかを
+        -- 決定するために使用される条件です
         cond = function()
           return vim.fn.executable 'make' == 1
         end,
       },
       { 'nvim-telescope/telescope-ui-select.nvim' },
 
-      -- Useful for getting pretty icons, but requires a Nerd Font.
+      -- きれいなアイコンを取得するのに便利ですが、Nerd Fontが必要です
       { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
     },
     config = function()
-      -- Telescope is a fuzzy finder that comes with a lot of different things that
-      -- it can fuzzy find! It's more than just a "file finder", it can search
-      -- many different aspects of Neovim, your workspace, LSP, and more!
+      -- Telescopeは、ファジーファインダーで、多くの異なるものを
+      -- ファジー検索できます！単なる「ファイルファインダー」ではなく、
+      -- Neovim、ワークスペース、LSPなどのさまざまな側面を検索できます！
       --
-      -- The easiest way to use Telescope, is to start by doing something like:
+      -- Telescopeを使用する最も簡単な方法は、次のようなことから始めることです：
       --  :Telescope help_tags
       --
-      -- After running this command, a window will open up and you're able to
-      -- type in the prompt window. You'll see a list of `help_tags` options and
-      -- a corresponding preview of the help.
+      -- このコマンドを実行すると、ウィンドウが開き、
+      -- プロンプトウィンドウに入力できるようになります。`help_tags` オプションのリストと
+      -- 対応するヘルプのプレビューが表示されます
       --
-      -- Two important keymaps to use while in Telescope are:
-      --  - Insert mode: <c-/>
-      --  - Normal mode: ?
+      -- Telescope内で使用する2つの重要なキーマップ：
+      --  - 挿入モード: <c-/>
+      --  - ノーマルモード: ?
       --
-      -- This opens a window that shows you all of the keymaps for the current
-      -- Telescope picker. This is really useful to discover what Telescope can
-      -- do as well as how to actually do it!
+      -- これにより、現在のTelescopeピッカーのすべてのキーマップを表示する
+      -- ウィンドウが開きます。Telescopeができることと、実際にそれを行う方法を
+      -- 発見するのに非常に便利です！
 
-      -- [[ Configure Telescope ]]
-      -- See `:help telescope` and `:help telescope.setup()`
+      -- [[ Telescopeを設定 ]]
+      -- 参照: `:help telescope` および `:help telescope.setup()`
       require('telescope').setup {
-        -- You can put your default mappings / updates / etc. in here
-        --  All the info you're looking for is in `:help telescope.setup()`
+        -- デフォルトのマッピング/更新/などをここに配置できます
+        --  探している情報はすべて `:help telescope.setup()` にあります
         --
         -- defaults = {
         --   mappings = {
@@ -420,162 +498,402 @@ require('lazy').setup({
         },
       }
 
-      -- Enable Telescope extensions if they are installed
+      -- Telescope拡張機能がインストールされている場合は有効化
       pcall(require('telescope').load_extension, 'fzf')
       pcall(require('telescope').load_extension, 'ui-select')
 
-      -- See `:help telescope.builtin`
+      -- 参照: `:help telescope.builtin`
       local builtin = require 'telescope.builtin'
-      vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-      vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-      vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-      vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-      vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-      vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-      vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-      vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-      vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+      vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[H]elpを[S]earch' })
+      vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[K]eymapsを[S]earch' })
+      vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[F]ilesを[S]earch' })
+      vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = 'Telescopeを[S]elect [S]earch' })
+      vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '現在の[W]ordを[S]earch' })
+      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[G]repで[S]earch' })
+      vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[D]iagnosticsを[S]earch' })
+      vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '検索を[R]esume [S]earch' })
+      vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '最近のファイルを[S]earch ("." で繰り返し)' })
+      vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] 既存のバッファを検索' })
 
-      -- Slightly advanced example of overriding default behavior and theme
+      -- デフォルトの動作とテーマをオーバーライドする少し高度な例
       vim.keymap.set('n', '<leader>/', function()
-        -- You can pass additional configuration to Telescope to change the theme, layout, etc.
+        -- Telescopeに追加の設定を渡して、テーマ、レイアウトなどを変更できます
         builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
           winblend = 10,
           previewer = false,
         })
-      end, { desc = '[/] Fuzzily search in current buffer' })
+      end, { desc = '[/] 現在のバッファでファジー検索' })
 
-      -- It's also possible to pass additional configuration options.
-      --  See `:help telescope.builtin.live_grep()` for information about particular keys
+      -- 追加の設定オプションを渡すこともできます
+      --  特定のキーについては `:help telescope.builtin.live_grep()` を参照
       vim.keymap.set('n', '<leader>s/', function()
         builtin.live_grep {
           grep_open_files = true,
           prompt_title = 'Live Grep in Open Files',
         }
-      end, { desc = '[S]earch [/] in Open Files' })
+      end, { desc = '開いているファイルで[/] [S]earch' })
 
-      -- Shortcut for searching your Neovim configuration files
+      -- Neovim設定ファイルを検索するためのショートカット
       vim.keymap.set('n', '<leader>sn', function()
         builtin.find_files { cwd = vim.fn.stdpath 'config' }
-      end, { desc = '[S]earch [N]eovim files' })
+      end, { desc = '[N]eovimファイルを[S]earch' })
     end,
   },
 
-  -- LSP Plugins
+    -- GitHub Copilot
+    {
+      'zbirenbaum/copilot.lua',
+      event = 'InsertEnter',
+      cmd = 'Copilot',
+      opts = { suggestion = { enabled = true }, panel = { enabled = false } },
+    },
+
+    -- Copilot Chat（右側ペイン）
+    {
+      'CopilotC-Nvim/CopilotChat.nvim',
+      dependencies = { 'zbirenbaum/copilot.lua', 'nvim-lua/plenary.nvim' },
+      lazy = false,
+      opts = {
+        window = { layout = 'vertical', width = 50, position = 'right' },
+      },
+      config = function(_, opts)
+        require('CopilotChat').setup(opts)
+
+        -- ウィンドウ幅固定
+        vim.api.nvim_create_autocmd('FileType', {
+          pattern = 'copilot-chat',
+          callback = function(ev)
+            local w = vim.fn.bufwinid(ev.buf)
+            if w > 0 then vim.api.nvim_win_set_option(w, 'winfixwidth', true) end
+          end,
+        })
+
+        -- Copilot Chat ペインを常に表示・フォーカス可能に保つ
+        -- 1) Copilot Chat の FileType でウィンドウ変数を付与
+        vim.api.nvim_create_autocmd('FileType', {
+          pattern = 'copilot-chat',
+          callback = function(ev)
+            local w = vim.fn.bufwinid(ev.buf)
+            if w > 0 then
+              vim.api.nvim_win_set_option(w, 'winfixwidth', true)
+              pcall(vim.api.nvim_win_set_option, w, 'winfixbuf', true)
+              pcall(vim.api.nvim_win_set_var, w, 'copilot_chat_window', true)
+              vim.g.copilot_chat_win = w
+            end
+            vim.bo[ev.buf].bufhidden = 'hide'
+            vim.g.copilot_chat_bufnr = ev.buf
+          end,
+        })
+
+        -- 2) そのウィンドウに通常バッファが表示されたら、通常ウィンドウへ誘導
+        local function restore_copilot_chat_window()
+          if vim.g.copilot_chat_restore_busy then
+            return
+          end
+          vim.g.copilot_chat_restore_busy = true
+
+          pcall(function()
+            local function is_file_window(win)
+              local b = vim.api.nvim_win_get_buf(win)
+              if not vim.api.nvim_buf_is_valid(b) then
+                return false
+              end
+              local win_ft = vim.api.nvim_buf_get_option(b, 'filetype')
+              local win_bt = vim.api.nvim_buf_get_option(b, 'buftype')
+              return win_ft ~= 'copilot-chat' and win_ft ~= 'neo-tree' and win_bt == ''
+            end
+            local function is_copilot_cli_window(win)
+              local ok, is_cli = pcall(vim.api.nvim_win_get_var, win, 'copilot_cli_window')
+              return (ok and is_cli) or (vim.g.copilot_cli_win == win)
+            end
+            local function find_chat_buf()
+              local chat_buf = vim.g.copilot_chat_bufnr
+              if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
+                return chat_buf
+              end
+              for _, b in ipairs(vim.api.nvim_list_bufs()) do
+                if vim.api.nvim_buf_is_valid(b) then
+                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
+                  if ft == 'copilot-chat' then
+                    return b
+                  end
+                end
+              end
+              return nil
+            end
+            local function tag_chat_win(win)
+              if not vim.api.nvim_win_is_valid(win) then
+                return
+              end
+              pcall(vim.api.nvim_win_set_var, win, 'copilot_chat_window', true)
+              pcall(vim.api.nvim_win_set_option, win, 'winfixbuf', true)
+              vim.g.copilot_chat_win = win
+            end
+
+            local chat_buf = find_chat_buf()
+            local chat_win = nil
+            local known_chat_win = vim.g.copilot_chat_win
+            if known_chat_win and vim.api.nvim_win_is_valid(known_chat_win) then
+              chat_win = known_chat_win
+            end
+            if not chat_win then
+              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                local b = vim.api.nvim_win_get_buf(w)
+                if vim.api.nvim_buf_is_valid(b) then
+                  local ft = vim.api.nvim_buf_get_option(b, 'filetype')
+                  if ft == 'copilot-chat' then
+                    chat_win = w
+                    break
+                  end
+                end
+              end
+            end
+            if not chat_win then
+              return
+            end
+            tag_chat_win(chat_win)
+
+            local buf = vim.api.nvim_win_get_buf(chat_win)
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            if ft == 'copilot-chat' then
+              vim.g.copilot_chat_bufnr = buf
+              pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
+              return
+            end
+
+            local target_win = nil
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if w ~= chat_win and is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+            if not target_win then
+              for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                if w ~= chat_win and is_copilot_cli_window(w) then
+                  target_win = w
+                  break
+                end
+              end
+            end
+
+            if chat_buf and vim.api.nvim_buf_is_valid(chat_buf) then
+              if vim.api.nvim_win_is_valid(chat_win) then
+                vim.api.nvim_win_set_buf(chat_win, chat_buf)
+                pcall(vim.api.nvim_win_set_option, chat_win, 'winfixbuf', true)
+              end
+            end
+
+            if target_win and vim.api.nvim_win_is_valid(target_win) then
+              pcall(vim.api.nvim_win_set_option, target_win, 'winfixbuf', false)
+              vim.api.nvim_win_set_buf(target_win, buf)
+              vim.api.nvim_set_current_win(target_win)
+            end
+          end)
+
+          vim.g.copilot_chat_restore_busy = false
+        end
+
+        vim.api.nvim_create_autocmd('BufWinEnter', {
+          group = vim.api.nvim_create_augroup('copilot-chat-protect', { clear = true }),
+          callback = restore_copilot_chat_window,
+        })
+        vim.api.nvim_create_autocmd('WinEnter', {
+          group = vim.api.nvim_create_augroup('copilot-chat-protect-winenter', { clear = true }),
+          callback = restore_copilot_chat_window,
+        })
+
+        -- VimEnter で自動オープン
+        vim.api.nvim_create_autocmd('VimEnter', {
+          once = true,
+          callback = function()
+            if vim.g.copilot_chat_autostart ~= false then
+              vim.schedule(function()
+                -- Neo-treeやCopilot Chat以外のウィンドウを選んでから開く
+                local target_win = nil
+                for _, w in ipairs(vim.api.nvim_list_wins()) do
+                  local ft = vim.api.nvim_buf_get_option(vim.api.nvim_win_get_buf(w), 'filetype')
+                  if ft ~= 'copilot-chat' and ft ~= 'neo-tree' then
+                    target_win = w
+                    break
+                  end
+                end
+                if target_win then vim.api.nvim_set_current_win(target_win) end
+
+                pcall(require('CopilotChat').open)
+
+                -- フォーカスを元に戻す
+                if target_win and vim.api.nvim_win_is_valid(target_win) then
+                  vim.api.nvim_set_current_win(target_win)
+                end
+              end)
+            end
+          end,
+        })
+
+        -- キーマップ
+        vim.keymap.set('n', '<leader>co', '<Cmd>CopilotChatToggle<CR>', { desc = 'Copilot Chat' })
+        vim.keymap.set('n', '<leader>cs', function()
+          -- 対象ウィンドウを探す（neo-tree / copilot-chat / terminal は使わない）
+          local function is_file_window(win)
+            local buf = vim.api.nvim_win_get_buf(win)
+            if not vim.api.nvim_buf_is_valid(buf) then
+              return false
+            end
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            local bt = vim.api.nvim_buf_get_option(buf, 'buftype')
+            return ft ~= 'neo-tree' and ft ~= 'copilot-chat' and bt == ''
+          end
+
+          local target_win = nil
+          local current_win = vim.api.nvim_get_current_win()
+          if is_file_window(current_win) then
+            target_win = current_win
+          else
+            for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if is_file_window(w) then
+                target_win = w
+                break
+              end
+            end
+          end
+
+          if not target_win then
+            vim.notify('Copilot CLI: 通常のファイルペインが見つかりません', vim.log.levels.WARN)
+            return
+          end
+
+          if target_win ~= current_win then
+            vim.api.nvim_set_current_win(target_win)
+          end
+
+          -- 対象ウィンドウでCopilot CLIをAlacrittyで起動
+          vim.fn.jobstart({'alacritty', '-e', 'copilot'}, {detach=true})
+          -- Copilot CLIウィンドウ管理は不要
+        end, { desc = 'Copilot CLI' })
+        vim.keymap.set('n', '<leader>cB', function()
+          require('CopilotChat').ask('このバッファについて説明', { selection = require('CopilotChat.select').buffer })
+        end, { desc = 'Copilot: バッファ質問' })
+        vim.keymap.set('v', '<leader>cv', function()
+          require('CopilotChat').ask('この選択について説明', { selection = require('CopilotChat.select').visual })
+        end, { desc = 'Copilot: 選択質問' })
+      end,
+    },
+
+  -- LSPプラグイン
   {
-    -- `lazydev` configures Lua LSP for your Neovim config, runtime and plugins
-    -- used for completion, annotations and signatures of Neovim apis
+    -- `lazydev` は、Neovim設定、ランタイム、プラグイン用のLua LSPを設定します
+    -- Neovim APIの補完、注釈、シグネチャに使用されます
     'folke/lazydev.nvim',
     ft = 'lua',
     opts = {
       library = {
-        -- Load luvit types when the `vim.uv` word is found
+        -- `vim.uv` という単語が見つかったときにluvit型を読み込む
         { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
       },
     },
   },
   {
-    -- Main LSP Configuration
+    -- メインLSP設定
     'neovim/nvim-lspconfig',
     dependencies = {
-      -- Automatically install LSPs and related tools to stdpath for Neovim
-      -- Mason must be loaded before its dependents so we need to set it up here.
-      -- NOTE: `opts = {}` is the same as calling `require('mason').setup({})`
+      -- Neovim用のstdpathにLSPと関連ツールを自動的にインストール
+      -- Masonはその依存関係の前に読み込む必要があるため、ここで設定する必要があります
+      -- 注意: `opts = {}` は `require('mason').setup({})` を呼び出すのと同じです
       { 'mason-org/mason.nvim', opts = {} },
       'mason-org/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
-      -- Useful status updates for LSP.
+      -- LSPの便利なステータス更新
       { 'j-hui/fidget.nvim', opts = {} },
 
-      -- Allows extra capabilities provided by blink.cmp
+      -- blink.cmpによって提供される追加機能を許可
       'saghen/blink.cmp',
     },
     config = function()
-      -- Brief aside: **What is LSP?**
+      -- 補足: **LSPとは？**
       --
-      -- LSP is an initialism you've probably heard, but might not understand what it is.
+      -- LSPは、おそらく聞いたことがある頭字語ですが、それが何であるかを理解していないかもしれません
       --
-      -- LSP stands for Language Server Protocol. It's a protocol that helps editors
-      -- and language tooling communicate in a standardized fashion.
+      -- LSPはLanguage Server Protocolの略です。エディタと言語ツールが
+      -- 標準化された方法で通信するのを助けるプロトコルです
       --
-      -- In general, you have a "server" which is some tool built to understand a particular
-      -- language (such as `gopls`, `lua_ls`, `rust_analyzer`, etc.). These Language Servers
-      -- (sometimes called LSP servers, but that's kind of like ATM Machine) are standalone
-      -- processes that communicate with some "client" - in this case, Neovim!
+      -- 一般的に、特定の言語を理解するために構築されたツールである「サーバー」があります
+      -- （`gopls`、`lua_ls`、`rust_analyzer` など）。これらのLanguage Server
+      -- （LSPサーバーと呼ばれることもありますが、ATM Machineのようなものです）は、
+      -- 「クライアント」と通信するスタンドアロンプロセスです - この場合、Neovim！
       --
-      -- LSP provides Neovim with features like:
-      --  - Go to definition
-      --  - Find references
-      --  - Autocompletion
-      --  - Symbol Search
-      --  - and more!
+      -- LSPは次のような機能をNeovimに提供します：
+      --  - 定義へ移動
+      --  - 参照を検索
+      --  - 自動補完
+      --  - シンボル検索
+      --  - その他！
       --
-      -- Thus, Language Servers are external tools that must be installed separately from
-      -- Neovim. This is where `mason` and related plugins come into play.
+      -- したがって、Language Serverは、Neovimとは別にインストールする必要がある外部ツールです
+      -- これが `mason` と関連プラグインが登場する理由です
       --
-      -- If you're wondering about lsp vs treesitter, you can check out the wonderfully
-      -- and elegantly composed help section, `:help lsp-vs-treesitter`
+      -- lsp対treesitterについて疑問に思っている場合は、素晴らしく
+      -- エレガントに構成されたヘルプセクション `:help lsp-vs-treesitter` を確認してください
 
-      --  This function gets run when an LSP attaches to a particular buffer.
-      --    That is to say, every time a new file is opened that is associated with
-      --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
-      --    function will be executed to configure the current buffer
+      --  この関数は、LSPが特定のバッファにアタッチされたときに実行されます
+      --    つまり、lspに関連付けられた新しいファイルが開かれるたびに
+      --    （例えば、`main.rs` を開くと `rust_analyzer` に関連付けられます）
+      --    この関数が実行されて現在のバッファを設定します
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
-          -- NOTE: Remember that Lua is a real programming language, and as such it is possible
-          -- to define small helper and utility functions so you don't have to repeat yourself.
+          -- 注意: Luaは実際のプログラミング言語であり、そのため、繰り返しを避けるために
+          -- 小さなヘルパーやユーティリティ関数を定義することができます
           --
-          -- In this case, we create a function that lets us more easily define mappings specific
-          -- for LSP related items. It sets the mode, buffer and description for us each time.
+          -- この場合、LSP関連項目に特化したマッピングをより簡単に定義できる
+          -- 関数を作成します。毎回モード、バッファ、説明を設定します
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
             vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
           end
 
-          -- Rename the variable under your cursor.
-          --  Most Language Servers support renaming across files, etc.
+          -- カーソル下の変数をリネーム
+          --  ほとんどのLanguage Serverは、ファイル間でのリネームなどをサポートしています
           map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
 
-          -- Execute a code action, usually your cursor needs to be on top of an error
-          -- or a suggestion from your LSP for this to activate.
-          map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+          -- コードアクションを実行します。通常、これを有効にするには
+          -- カーソルがエラーまたはLSPからの提案の上にある必要があります
+          map('gra', vim.lsp.buf.code_action, 'Code [A]ctionへ[G]oto', { 'n', 'x' })
 
-          -- Find references for the word under your cursor.
-          map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
+          -- カーソル下の単語の参照を検索
+          map('grr', require('telescope.builtin').lsp_references, '[R]eferencesへ[G]oto')
 
-          -- Jump to the implementation of the word under your cursor.
-          --  Useful when your language has ways of declaring types without an actual implementation.
-          map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
+          -- カーソル下の単語の実装にジャンプ
+          --  言語に実際の実装なしで型を宣言する方法がある場合に便利です
+          map('gri', require('telescope.builtin').lsp_implementations, '[I]mplementationへ[G]oto')
 
-          -- Jump to the definition of the word under your cursor.
-          --  This is where a variable was first declared, or where a function is defined, etc.
-          --  To jump back, press <C-t>.
-          map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
+          -- カーソル下の単語の定義にジャンプ
+          --  これは、変数が最初に宣言された場所、または関数が定義された場所などです
+          --  戻るには、<C-t> を押します
+          map('grd', require('telescope.builtin').lsp_definitions, '[D]efinitionへ[G]oto')
 
-          -- WARN: This is not Goto Definition, this is Goto Declaration.
-          --  For example, in C this would take you to the header.
-          map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+          -- 警告: これはGoto Definitionではなく、Goto Declarationです
+          --  例えば、Cではヘッダーに移動します
+          map('grD', vim.lsp.buf.declaration, '[D]eclarationへ[G]oto')
 
-          -- Fuzzy find all the symbols in your current document.
-          --  Symbols are things like variables, functions, types, etc.
-          map('gO', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
+          -- 現在のドキュメント内のすべてのシンボルをファジー検索
+          --  シンボルは、変数、関数、型などです
+          map('gO', require('telescope.builtin').lsp_document_symbols, 'ドキュメントシンボルを開く')
 
-          -- Fuzzy find all the symbols in your current workspace.
-          --  Similar to document symbols, except searches over your entire project.
-          map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
+          -- 現在のワークスペース内のすべてのシンボルをファジー検索
+          --  ドキュメントシンボルに似ていますが、プロジェクト全体を検索します
+          map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'ワークスペースシンボルを開く')
 
-          -- Jump to the type of the word under your cursor.
-          --  Useful when you're not sure what type a variable is and you want to see
-          --  the definition of its *type*, not where it was *defined*.
-          map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
+          -- カーソル下の単語の型にジャンプ
+          --  変数の型が何かわからず、その*型*の定義を見たい場合に便利です
+          --  *定義*された場所ではありません
+          map('grt', require('telescope.builtin').lsp_type_definitions, '[T]ype Definitionへ[G]oto')
 
-          -- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
+          -- この関数は、neovim nightly（バージョン0.11）とstable（バージョン0.10）の違いを解決します
           ---@param client vim.lsp.Client
           ---@param method vim.lsp.protocol.Method
-          ---@param bufnr? integer some lsp support methods only in specific files
+          ---@param bufnr? integer 一部のlspは特定のファイルでのみメソッドをサポート
           ---@return boolean
           local function client_supports_method(client, method, bufnr)
             if vim.fn.has 'nvim-0.11' == 1 then
@@ -585,11 +903,11 @@ require('lazy').setup({
             end
           end
 
-          -- The following two autocommands are used to highlight references of the
-          -- word under your cursor when your cursor rests there for a little while.
-          --    See `:help CursorHold` for information about when this is executed
+          -- 以下の2つのオートコマンドは、カーソルが少しの間そこに留まっているときに
+          -- カーソル下の単語の参照をハイライトするために使用されます
+          --    これがいつ実行されるかについては `:help CursorHold` を参照してください
           --
-          -- When you move your cursor, the highlights will be cleared (the second autocommand).
+          -- カーソルを移動すると、ハイライトがクリアされます（2番目のオートコマンド）
           local client = vim.lsp.get_client_by_id(event.data.client_id)
           if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
             local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
@@ -614,20 +932,20 @@ require('lazy').setup({
             })
           end
 
-          -- The following code creates a keymap to toggle inlay hints in your
-          -- code, if the language server you are using supports them
+          -- 以下のコードは、Language Serverがサポートしている場合、
+          -- コード内のインレイヒントを切り替えるキーマップを作成します
           --
-          -- This may be unwanted, since they displace some of your code
+          -- これは、コードの一部を置き換えるため、望ましくない場合があります
           if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
-            end, '[T]oggle Inlay [H]ints')
+            end, 'Inlay [H]intsを[T]oggle')
           end
         end,
       })
 
-      -- Diagnostic Config
-      -- See :help vim.diagnostic.Opts
+      -- 診断設定
+      -- :help vim.diagnostic.Opts を参照してください
       vim.diagnostic.config {
         severity_sort = true,
         float = { border = 'rounded', source = 'if_many' },
@@ -655,32 +973,32 @@ require('lazy').setup({
         },
       }
 
-      -- LSP servers and clients are able to communicate to each other what features they support.
-      --  By default, Neovim doesn't support everything that is in the LSP specification.
-      --  When you add blink.cmp, luasnip, etc. Neovim now has *more* capabilities.
-      --  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
+      -- LSPサーバーとクライアントは、サポートしている機能をお互いに伝えることができます
+      --  デフォルトでは、NeovimはLSP仕様のすべてをサポートしているわけではありません
+      --  blink.cmp、luasnipなどを追加すると、Neovimは *より多くの* 機能を持つようになります
+      --  そこで、blink.cmpで新しい機能を作成し、それをサーバーにブロードキャストします
       local capabilities = require('blink.cmp').get_lsp_capabilities()
 
-      -- Enable the following language servers
-      --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
+      -- 以下のLanguage Serverを有効にします
+      --  ここで必要なLSPを自由に追加/削除してください。自動的にインストールされます
       --
-      --  Add any additional override configuration in the following tables. Available keys are:
-      --  - cmd (table): Override the default command used to start the server
-      --  - filetypes (table): Override the default list of associated filetypes for the server
-      --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
-      --  - settings (table): Override the default settings passed when initializing the server.
-      --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
+      --  以下のテーブルに追加のオーバーライド設定を追加します。利用可能なキーは次のとおりです:
+      --  - cmd (table): サーバーを起動するために使用されるデフォルトコマンドをオーバーライドします
+      --  - filetypes (table): サーバーに関連付けられたデフォルトのファイルタイプリストをオーバーライドします
+      --  - capabilities (table): capabilities内のフィールドをオーバーライドします。特定のLSP機能を無効にするために使用できます
+      --  - settings (table): サーバーの初期化時に渡されるデフォルト設定をオーバーライドします
+      --        例えば、`lua_ls`のオプションを確認するには: https://luals.github.io/wiki/settings/
       local servers = {
         -- clangd = {},
         -- gopls = {},
         -- pyright = {},
         -- rust_analyzer = {},
-        -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
+        -- ... など。事前設定されたすべてのLSPのリストについては `:help lspconfig-all` を参照してください
         --
-        -- Some languages (like typescript) have entire language plugins that can be useful:
+        -- 一部の言語（typescriptなど）には、便利な言語プラグイン全体があります:
         --    https://github.com/pmizio/typescript-tools.nvim
         --
-        -- But for many setups, the LSP (`ts_ls`) will work just fine
+        -- しかし、多くのセットアップでは、LSP（`ts_ls`）で十分に動作します
         -- ts_ls = {},
         --
 
@@ -693,41 +1011,41 @@ require('lazy').setup({
               completion = {
                 callSnippet = 'Replace',
               },
-              -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
+              -- 以下を切り替えて、Lua_LSのうるさい `missing-fields` 警告を無視できます
               -- diagnostics = { disable = { 'missing-fields' } },
             },
           },
         },
       }
 
-      -- Ensure the servers and tools above are installed
+      -- 上記のサーバーとツールがインストールされていることを確認します
       --
-      -- To check the current status of installed tools and/or manually install
-      -- other tools, you can run
+      -- インストールされているツールの現在のステータスを確認したり、
+      -- 手動で他のツールをインストールしたりするには、次を実行できます
       --    :Mason
       --
-      -- You can press `g?` for help in this menu.
+      -- このメニューで `g?` を押すとヘルプが表示されます
       --
-      -- `mason` had to be setup earlier: to configure its options see the
-      -- `dependencies` table for `nvim-lspconfig` above.
+      -- `mason` は以前にセットアップする必要がありました: オプションを設定するには
+      -- 上記の `nvim-lspconfig` の `dependencies` テーブルを参照してください
       --
-      -- You can add other tools here that you want Mason to install
-      -- for you, so that they are available from within Neovim.
+      -- Neovim内から使用できるように、Masonにインストールさせたい
+      -- 他のツールをここに追加できます
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
-        'stylua', -- Used to format Lua code
+        'stylua', -- Luaコードをフォーマットするために使用されます
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
-        ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
+        ensure_installed = {}, -- 明示的に空のテーブルに設定（Kickstartはmason-tool-installer経由でインストールを設定します）
         automatic_installation = false,
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
+            -- これは、上記のサーバー設定で明示的に渡された値のみをオーバーライドします
+            -- LSPの特定の機能を無効にする場合に便利です
+            -- （例えば、ts_lsのフォーマットをオフにする）
             server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
             require('lspconfig')[server_name].setup(server)
           end,
@@ -736,7 +1054,7 @@ require('lazy').setup({
     end,
   },
 
-  { -- Autoformat
+  { -- 自動フォーマット
     'stevearc/conform.nvim',
     event = { 'BufWritePre' },
     cmd = { 'ConformInfo' },
@@ -747,15 +1065,15 @@ require('lazy').setup({
           require('conform').format { async = true, lsp_format = 'fallback' }
         end,
         mode = '',
-        desc = '[F]ormat buffer',
+        desc = 'バッファを[F]ormat',
       },
     },
     opts = {
       notify_on_error = false,
       format_on_save = function(bufnr)
-        -- Disable "format_on_save lsp_fallback" for languages that don't
-        -- have a well standardized coding style. You can add additional
-        -- languages here or re-enable it for the disabled ones.
+        -- 標準化されたコーディングスタイルがない言語については
+        -- "format_on_save lsp_fallback" を無効にします。ここに追加の
+        -- 言語を追加するか、無効にしたものを再度有効にできます
         local disable_filetypes = { c = true, cpp = true }
         if disable_filetypes[vim.bo[bufnr].filetype] then
           return nil
@@ -768,36 +1086,36 @@ require('lazy').setup({
       end,
       formatters_by_ft = {
         lua = { 'stylua' },
-        -- Conform can also run multiple formatters sequentially
+        -- Conformは複数のフォーマッターを順次実行することもできます
         -- python = { "isort", "black" },
         --
-        -- You can use 'stop_after_first' to run the first available formatter from the list
+        -- 'stop_after_first' を使用して、リストから最初に利用可能なフォーマッターを実行できます
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
       },
     },
   },
 
-  { -- Autocompletion
+  { -- 自動補完
     'saghen/blink.cmp',
     event = 'VimEnter',
     version = '1.*',
     dependencies = {
-      -- Snippet Engine
+      -- スニペットエンジン
       {
         'L3MON4D3/LuaSnip',
         version = '2.*',
         build = (function()
-          -- Build Step is needed for regex support in snippets.
-          -- This step is not supported in many windows environments.
-          -- Remove the below condition to re-enable on windows.
+          -- スニペットで正規表現サポートのためにビルドステップが必要です
+          -- このステップは多くのWindows環境でサポートされていません
+          -- Windowsで再度有効にするには、以下の条件を削除してください
           if vim.fn.has 'win32' == 1 or vim.fn.executable 'make' == 0 then
             return
           end
           return 'make install_jsregexp'
         end)(),
         dependencies = {
-          -- `friendly-snippets` contains a variety of premade snippets.
-          --    See the README about individual language/framework/plugin snippets:
+          -- `friendly-snippets` には様々な事前作成されたスニペットが含まれています
+          --    個々の言語/フレームワーク/プラグインスニペットについてはREADMEを参照してください:
           --    https://github.com/rafamadriz/friendly-snippets
           -- {
           --   'rafamadriz/friendly-snippets',
@@ -814,42 +1132,42 @@ require('lazy').setup({
     --- @type blink.cmp.Config
     opts = {
       keymap = {
-        -- 'default' (recommended) for mappings similar to built-in completions
-        --   <c-y> to accept ([y]es) the completion.
-        --    This will auto-import if your LSP supports it.
-        --    This will expand snippets if the LSP sent a snippet.
-        -- 'super-tab' for tab to accept
-        -- 'enter' for enter to accept
-        -- 'none' for no mappings
+        -- 'default'（推奨）組み込み補完に似たマッピング
+        --   <c-y> で補完を受け入れます（[y]es）
+        --    LSPがサポートしている場合は自動インポートされます
+        --    LSPがスニペットを送信した場合はスニペットを展開します
+        -- 'super-tab' タブで受け入れ
+        -- 'enter' エンターで受け入れ
+        -- 'none' マッピングなし
         --
-        -- For an understanding of why the 'default' preset is recommended,
-        -- you will need to read `:help ins-completion`
+        -- 'default'プリセットが推奨される理由を理解するには、
+        -- `:help ins-completion` を読む必要があります
         --
-        -- No, but seriously. Please read `:help ins-completion`, it is really good!
+        -- いいえ、でも真剣に。`:help ins-completion` を読んでください、本当に良い内容です！
         --
-        -- All presets have the following mappings:
-        -- <tab>/<s-tab>: move to right/left of your snippet expansion
-        -- <c-space>: Open menu or open docs if already open
-        -- <c-n>/<c-p> or <up>/<down>: Select next/previous item
-        -- <c-e>: Hide menu
-        -- <c-k>: Toggle signature help
+        -- すべてのプリセットには次のマッピングがあります:
+        -- <tab>/<s-tab>: スニペット展開の右/左に移動
+        -- <c-space>: メニューを開く、または既に開いている場合はドキュメントを開く
+        -- <c-n>/<c-p> または <up>/<down>: 次/前の項目を選択
+        -- <c-e>: メニューを非表示
+        -- <c-k>: シグネチャヘルプを切り替え
         --
-        -- See :h blink-cmp-config-keymap for defining your own keymap
+        -- 独自のキーマップを定義するには :h blink-cmp-config-keymap を参照してください
         preset = 'default',
 
-        -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
+        -- より高度なLuasnipキーマップ（選択ノード、展開など）については以下を参照してください:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
       },
 
       appearance = {
-        -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
-        -- Adjusts spacing to ensure icons are aligned
+        -- 'mono'（デフォルト）'Nerd Font Mono'の場合、または 'normal' で'Nerd Font'の場合
+        -- アイコンが揃うように間隔を調整します
         nerd_font_variant = 'mono',
       },
 
       completion = {
-        -- By default, you may press `<c-space>` to show the documentation.
-        -- Optionally, set `auto_show = true` to show the documentation after a delay.
+        -- デフォルトでは、`<c-space>` を押してドキュメントを表示できます
+        -- オプションで、`auto_show = true` に設定すると、遅延後にドキュメントが表示されます
         documentation = { auto_show = false, auto_show_delay_ms = 500 },
       },
 
@@ -862,138 +1180,488 @@ require('lazy').setup({
 
       snippets = { preset = 'luasnip' },
 
-      -- Blink.cmp includes an optional, recommended rust fuzzy matcher,
-      -- which automatically downloads a prebuilt binary when enabled.
+      -- Blink.cmpには、オプションで推奨されるrust fuzzy matcherが含まれており、
+      -- 有効にすると事前ビルドされたバイナリを自動的にダウンロードします
       --
-      -- By default, we use the Lua implementation instead, but you may enable
-      -- the rust implementation via `'prefer_rust_with_warning'`
+      -- デフォルトでは、代わりにLua実装を使用しますが、
+      -- `'prefer_rust_with_warning'` 経由でrust実装を有効にすることもできます
       --
-      -- See :h blink-cmp-config-fuzzy for more information
+      -- 詳細については :h blink-cmp-config-fuzzy を参照してください
       fuzzy = { implementation = 'lua' },
 
-      -- Shows a signature help window while you type arguments for a function
+      -- 関数の引数を入力している間、シグネチャヘルプウィンドウを表示します
       signature = { enabled = true },
     },
   },
 
-  { -- You can easily change to a different colorscheme.
-    -- Change the name of the colorscheme plugin below, and then
-    -- change the command in the config to whatever the name of that colorscheme is.
+  { -- タブバー（複数ファイルの表示・切り替え）
+    'akinsho/bufferline.nvim',
+    version = '*',
+    dependencies = 'nvim-tree/nvim-web-devicons',
+    event = 'VimEnter',
+    opts = {
+      options = {
+        mode = 'buffers',
+        -- Nerd Fontを使っている場合
+        indicator = vim.g.have_nerd_font and { style = 'icon' } or { style = 'underline' },
+        buffer_close_icon = vim.g.have_nerd_font and '󰅖' or '✕',
+        modified_icon = vim.g.have_nerd_font and '●' or '●',
+        close_icon = vim.g.have_nerd_font and '󰅙' or '✕',
+        left_trunc_marker = vim.g.have_nerd_font and '󰅪' or '<',
+        right_trunc_marker = vim.g.have_nerd_font and '󰅫' or '>',
+        max_name_length = 18,
+        max_prefix_length = 15,
+        tab_size = 18,
+        diagnostics = 'nvim_lsp',
+        diagnostics_indicator = function(count, level)
+          local icon = level:match 'error' and ' ' or ' '
+          return ' ' .. icon .. count
+        end,
+        separator_style = 'slant',
+        enforce_regular_tabs = false,
+        always_show_bufferline = true,
+        hover = {
+          enabled = true,
+          delay = 200,
+          reveal = { 'close' },
+        },
+        -- バッファを閉じる際の動作をカスタマイズ
+        close_command = function(bufnum)
+          -- 通常バッファの数を数える（neo-tree以外）
+          local normal_buffers = vim.tbl_filter(function(buf)
+            if not vim.api.nvim_buf_is_valid(buf) then
+              return false
+            end
+            local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+            return vim.api.nvim_buf_get_option(buf, 'buflisted') and ft ~= 'neo-tree'
+          end, vim.api.nvim_list_bufs())
+          
+          -- 削除するバッファが現在のバッファの場合、次のバッファに移動
+          if vim.api.nvim_get_current_buf() == bufnum then
+            local next_buf = nil
+            -- 別のリストされたバッファを探す
+            for _, buf in ipairs(normal_buffers) do
+              if buf ~= bufnum then
+                next_buf = buf
+                break
+              end
+            end
+            
+            if next_buf then
+              -- 別のバッファがある場合はそこに切り替え
+              vim.api.nvim_set_current_buf(next_buf)
+            else
+              -- 別のバッファがない場合のみ新しい空バッファを作成
+              vim.cmd 'enew'
+            end
+          end
+          
+          -- 元のバッファを削除
+          vim.cmd('bdelete! ' .. bufnum)
+          
+          -- neo-treeの幅を維持
+          vim.schedule(function()
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local buf = vim.api.nvim_win_get_buf(win)
+              if vim.api.nvim_buf_is_valid(buf) then
+                local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+                if ft == 'neo-tree' then
+                  vim.api.nvim_win_set_width(win, 30)
+                end
+              end
+            end
+          end)
+        end,
+        offsets = {
+          {
+            filetype = 'neo-tree',
+            text = 'Neo-tree',
+            highlight = 'Directory',
+            text_align = 'left',
+            separator = true, -- neo-treeとの境界に区切り線を表示
+          },
+        },
+      },
+    },
+    config = function(_, opts)
+      require('bufferline').setup(opts)
+      
+      -- バッファを閉じた後にneo-treeのレイアウトを保持する
+      vim.api.nvim_create_autocmd('BufDelete', {
+        callback = function()
+          vim.schedule(function()
+            -- neo-treeウィンドウの幅を維持
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local buf = vim.api.nvim_win_get_buf(win)
+              local ft = vim.api.nvim_buf_get_option(buf, 'filetype')
+              if ft == 'neo-tree' then
+                vim.api.nvim_win_set_width(win, 30)
+              end
+            end
+          end)
+        end,
+      })
+      
+      -- バッファ切り替えのキーマップ
+      vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLineMovePrev<CR>', { desc = 'バッファを左に移動' })
+      vim.keymap.set('n', '<leader>bn', '<Cmd>BufferLineMoveNext<CR>', { desc = 'バッファを右に移動' })
+      vim.keymap.set('n', '<leader>bc', '<Cmd>bdelete<CR>', { desc = 'バッファを閉じる' })
+      -- タブ番号でダイレクトアクセス
+      for i = 1, 9 do
+        vim.keymap.set('n', '<leader>' .. i, function()
+          require('bufferline').go_to_buffer(i, true)
+        end, { desc = 'バッファ ' .. i .. ' に移動' })
+      end
+    end,
+  },
+
+  { -- 別のカラースキームに簡単に変更できます
+    -- 以下のカラースキームプラグインの名前を変更してから、
+    -- configのコマンドをそのカラースキームの名前に変更してください
     --
-    -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
+    -- インストール済みのカラースキームを確認したい場合は、`:Telescope colorscheme` を使用できます
     'folke/tokyonight.nvim',
-    priority = 1000, -- Make sure to load this before all the other start plugins.
+    priority = 1000, -- これを他のすべてのstartプラグインより前にロードしてください
     config = function()
       ---@diagnostic disable-next-line: missing-fields
       require('tokyonight').setup {
         styles = {
-          comments = { italic = false }, -- Disable italics in comments
+          comments = { italic = false }, -- コメントのイタリックを無効にします
         },
       }
 
-      -- Load the colorscheme here.
-      -- Like many other themes, this one has different styles, and you could load
-      -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
+      -- ここでカラースキームをロードします
+      -- 他の多くのテーマと同様に、これには異なるスタイルがあり、
+      -- 'tokyonight-storm'、'tokyonight-moon'、または 'tokyonight-day' などの
+      -- 他のものをロードできます
       vim.cmd.colorscheme 'tokyonight-night'
     end,
   },
 
-  -- Highlight todo, notes, etc in comments
+  -- コメント内のtodo、notesなどをハイライト
   { 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = { signs = false } },
 
-  { -- Collection of various small independent plugins/modules
+  { -- 様々な小さな独立したプラグイン/モジュールのコレクション
     'echasnovski/mini.nvim',
     config = function()
-      -- Better Around/Inside textobjects
+      -- より良いAround/Insideテキストオブジェクト
       --
-      -- Examples:
-      --  - va)  - [V]isually select [A]round [)]paren
-      --  - yinq - [Y]ank [I]nside [N]ext [Q]uote
-      --  - ci'  - [C]hange [I]nside [']quote
+      -- 例:
+      --  - va)  - [V]isuallyで[A]roundの[)]parenを選択
+      --  - yinq - [N]extの[Q]uoteの[I]nsideを[Y]ank
+      --  - ci'  - [']quoteの[I]nsideを[C]hange
       require('mini.ai').setup { n_lines = 500 }
 
-      -- Add/delete/replace surroundings (brackets, quotes, etc.)
+      -- 囲み文字（括弧、引用符など）を追加/削除/置換
       --
-      -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
-      -- - sd'   - [S]urround [D]elete [']quotes
-      -- - sr)'  - [S]urround [R]eplace [)] [']
+      -- - saiw) - [I]nner [W]ordに[)]Parenを[S]urround [A]dd
+      -- - sd'   - [']quotesを[S]urround [D]elete
+      -- - sr)'  - [)]を[']に[S]urround [R]eplace
       require('mini.surround').setup()
 
-      -- Simple and easy statusline.
-      --  You could remove this setup call if you don't like it,
-      --  and try some other statusline plugin
+      -- シンプルで簡単なステータスライン
+      --  これが気に入らない場合は、このsetup呼び出しを削除して、
+      --  他のステータスラインプラグインを試すことができます
       local statusline = require 'mini.statusline'
-      -- set use_icons to true if you have a Nerd Font
+      -- Nerd Fontがある場合は use_icons を true に設定してください
       statusline.setup { use_icons = vim.g.have_nerd_font }
 
-      -- You can configure sections in the statusline by overriding their
-      -- default behavior. For example, here we set the section for
-      -- cursor location to LINE:COLUMN
+      -- デフォルトの動作をオーバーライドすることで、
+      -- ステータスラインのセクションを設定できます。例えば、ここでは
+      -- カーソル位置のセクションを LINE:COLUMN に設定します
       ---@diagnostic disable-next-line: duplicate-set-field
       statusline.section_location = function()
         return '%2l:%-2v'
       end
 
-      -- ... and there is more!
-      --  Check out: https://github.com/echasnovski/mini.nvim
+      -- ... そしてさらに多くの機能があります！
+      --  チェックしてください: https://github.com/echasnovski/mini.nvim
     end,
   },
-  { -- Highlight, edit, and navigate code
+
+  { -- ターミナル管理プラグイン
+    'akinsho/toggleterm.nvim',
+    version = '*',
+    config = function()
+      require('toggleterm').setup {
+        size = 15,
+        open_mapping = nil, -- 手動で制御
+        hide_numbers = false,
+        shade_terminals = true,
+        shading_factor = 2,
+        start_in_insert = true,
+        insert_mappings = true,
+        persist_size = true,
+        direction = 'horizontal',
+        close_on_exit = true,
+        shell = vim.o.shell,
+      }
+
+      -- ターミナル管理用の変数
+      local Terminal = require('toggleterm.terminal').Terminal
+      local terms = {}
+      local alive = {}
+      local terminal_count = 1
+      local current_terminal = 1
+      local term_winid = nil
+
+      -- ターミナル作成関数
+      local function create_terminal(id)
+        if not terms[id] then
+          terms[id] = Terminal:new({
+            count = id,
+            direction = 'horizontal',
+            on_exit = function()
+              alive[id] = false
+            end,
+          })
+          alive[id] = true
+        end
+        return terms[id]
+      end
+
+      -- ターミナルウィンドウの確保
+      local function ensure_term_window()
+        if term_winid and vim.api.nvim_win_is_valid(term_winid) then
+          vim.api.nvim_set_current_win(term_winid)
+        end
+      end
+
+      -- ターミナル切り替え関数
+      local function switch_terminal(id)
+        if current_terminal ~= nil and terms[current_terminal] and alive[current_terminal] then
+          terms[current_terminal]:close()
+        end
+        local term = create_terminal(id)
+        ensure_term_window()
+        term:open()
+        current_terminal = id
+        vim.cmd 'redrawstatus'
+      end
+
+      -- Alacrittyで新しい外部端末を開く
+      vim.keymap.set('n', '<leader>ta', function()
+        vim.fn.jobstart({'alacritty'}, {detach=true})
+      end, { desc = 'Alacrittyで新端末'})
+      
+      -- ターミナルモード内でのタブ切り替え
+      vim.keymap.set('t', '<C-n>', function()
+        local next_term = (current_terminal % terminal_count) + 1
+        switch_terminal(next_term)
+      end, { desc = '次のターミナルへ' })
+      
+      vim.keymap.set('t', '<C-p>', function()
+        local prev_term = ((current_terminal - 2) % terminal_count) + 1
+        switch_terminal(prev_term)
+      end, { desc = '前のターミナルへ' })
+      
+      -- マウスホイールでターミナルタブを切り替え（ターミナルモード内）
+      vim.keymap.set('t', '<ScrollWheelUp>', function()
+        local prev_term = ((current_terminal - 2) % terminal_count) + 1
+        switch_terminal(prev_term)
+      end, { noremap = true, silent = true })
+      
+      vim.keymap.set('t', '<ScrollWheelDown>', function()
+        local next_term = (current_terminal % terminal_count) + 1
+        switch_terminal(next_term)
+      end, { noremap = true, silent = true })
+
+      -- ターミナルバッファを編集可能にする
+      local term_group = vim.api.nvim_create_augroup('terminal-mode', { clear = true })
+      vim.api.nvim_create_autocmd('TermEnter', {
+        group = term_group,
+        callback = function()
+          vim.bo.modifiable = true
+          vim.cmd 'startinsert'
+        end,
+      })
+
+      -- ターミナルバッファから挿入モードを抜けないようにする
+      vim.api.nvim_create_autocmd('InsertLeave', {
+        group = term_group,
+        pattern = 'term://*',
+        callback = function()
+          vim.schedule(function()
+            if vim.bo.buftype == 'terminal' then
+              vim.bo.modifiable = true
+              vim.cmd 'startinsert'
+            end
+          end)
+        end,
+      })
+
+      -- ターミナルを起動時に自動で開く（最初のターミナルのみ表示）
+      vim.api.nvim_create_autocmd('VimEnter', {
+        callback = function()
+          vim.defer_fn(function()
+            local term = create_terminal(1)
+            term:open()
+          end, 50)
+        end,
+      })
+
+      -- クリック可能なTerminalボタン付きのwinbarを設定（動的 + 追加ボタン）
+      function _G.AddTerminal(minwid, clicks, button, mod)
+        -- 現在のターミナルを閉じてから新規ターミナルを開く（常に1ウィンドウ）
+        if current_terminal ~= nil and terms[current_terminal] and alive[current_terminal] then
+          terms[current_terminal]:close()
+        end
+        terminal_count = terminal_count + 1
+        local term = create_terminal(terminal_count)
+        ensure_term_window()
+        term:open()
+        current_terminal = terminal_count
+        alive[current_terminal] = true
+        vim.cmd 'redrawstatus'
+      end
+
+      function _G.TerminalWinbar()
+        local parts = {}
+        local add_label = (vim.g.have_nerd_font and "   New ") or " [+ New] "
+        for id = 1, terminal_count do
+          -- 動的クリックハンドラの登録
+          local fname = "SwitchTerm" .. id
+          if _G[fname] == nil then
+            _G[fname] = function(minwid, clicks, button, mod)
+              switch_terminal(id)
+            end
+          end
+          local label = "Terminal " .. id
+          if id == current_terminal then
+            table.insert(parts, "%#TabLineSel#%@v:lua." .. fname .. "@ " .. label .. " %X%#TabLine#")
+          else
+            table.insert(parts, "%#TabLine#%@v:lua." .. fname .. "@ " .. label .. " %X")
+          end
+        end
+        -- 追加ボタン（強調表示で視認性アップ）
+        table.insert(parts, "%#Search#%@v:lua.AddTerminal@" .. add_label .. "%X%#TabLine#")
+        return table.concat(parts, "  ")
+      end
+
+      -- ターミナルウィンドウにのみwinbarを設定
+      local function set_terminal_winbar()
+        if vim.bo.buftype == 'terminal' then
+          vim.wo.winbar = "%{%v:lua.TerminalWinbar()%}"
+          term_winid = vim.api.nvim_get_current_win()
+        end
+      end
+      vim.api.nvim_create_autocmd({ 'TermOpen', 'WinEnter', 'BufWinEnter', 'BufEnter' }, {
+        callback = function()
+          set_terminal_winbar()
+          if vim.bo.buftype == 'terminal' then
+            vim.schedule(function()
+              if vim.bo.buftype == 'terminal' then
+                vim.cmd('startinsert')
+              end
+            end)
+          end
+        end,
+      })
+    end,
+  },
+
+  { -- 検索ハイライト強化
+    'kevinhwang91/nvim-hlslens',
+    event = 'VimEnter',
+    config = function()
+      require('hlslens').setup()
+
+      -- 検索時のキーマップ
+      vim.keymap.set('n', 'n', [[<Cmd>execute('normal! ' . v:count1 . 'n')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'N', [[<Cmd>execute('normal! ' . v:count1 . 'N')<CR><Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', '*', [[*<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', '#', [[#<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'g*', [[g*<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+      vim.keymap.set('n', 'g#', [[g#<Cmd>lua require('hlslens').start()<CR>]], { noremap = true, silent = true })
+    end,
+  },
+
+  { -- スクロールバー（右側表示）
+    'petertriho/nvim-scrollbar',
+    event = 'VimEnter',
+    dependencies = { 'kevinhwang91/nvim-hlslens' },
+    config = function()
+      require('scrollbar').setup {
+        set_highlights = true,
+        handlers = {
+          cursor = true,
+          diagnostic = true,
+          gitsigns = true,
+          handle = true,
+          search = true,
+        },
+      }
+      require('scrollbar.handlers.search').setup()
+    end,
+  },
+  { -- コードのハイライト、編集、ナビゲート
     'nvim-treesitter/nvim-treesitter',
+    lazy = false, -- nvim-treesitterはlazy-loadingをサポートしていません
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
-    -- There are additional nvim-treesitter modules that you can use to interact
-    -- with nvim-treesitter. You should go explore a few and see what interests you:
+    -- [[ Treesitterを設定 ]] `:help nvim-treesitter` を参照してください
+    config = function()
+      -- パーサーのインストール（非同期）
+      require('nvim-treesitter').install { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+
+      -- ハイライトとインデントを有効化（FileType autocmdで設定）
+      vim.api.nvim_create_autocmd('FileType', {
+        callback = function()
+          -- treesitterが対応している場合にハイライトを有効化
+          pcall(vim.treesitter.start)
+        end,
+      })
+
+      -- インデント設定（rubyを除外）
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = '*',
+        callback = function(args)
+          local ft = args.match
+          if ft ~= 'ruby' then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
+    end,
+    -- nvim-treesitterとやり取りするために使用できる追加のnvim-treesitterモジュールがあります
+    -- いくつか探索して、興味のあるものを見てください:
     --
-    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-    --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
+    --    - インクリメンタル選択: 含まれています、`:help nvim-treesitter-incremental-selection-mod` を参照してください
+    --    - 現在のコンテキストを表示: https://github.com/nvim-treesitter/nvim-treesitter-context
     --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
   },
 
-  -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
-  -- init.lua. If you want these files, they are in the repository, so you can just download them and
-  -- place them in the correct locations.
+  -- 以下のコメントは、init.luaをコピー＆ペーストしただけでなく、
+  -- kickstartリポジトリをダウンロードした場合にのみ機能します。
+  -- これらのファイルが必要な場合は、リポジトリにありますので、
+  -- ダウンロードして正しい場所に配置してください。
 
-  -- NOTE: Next step on your Neovim journey: Add/Configure additional plugins for Kickstart
+  -- 注意: Neovimの旅の次のステップ: Kickstart用の追加プラグインを追加/設定する
   --
-  --  Here are some example plugins that I've included in the Kickstart repository.
-  --  Uncomment any of the lines below to enable them (you will need to restart nvim).
+  --  以下は、Kickstartリポジトリに含めたプラグインの例です。
+  --  以下の行のコメントを外して有効にしてください（nvimを再起動する必要があります）。
   --
-  -- require 'kickstart.plugins.debug',
-  -- require 'kickstart.plugins.indent_line',
-  -- require 'kickstart.plugins.lint',
-  -- require 'kickstart.plugins.autopairs',
-  -- require 'kickstart.plugins.neo-tree',
-  -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
+  require 'kickstart.plugins.debug',
+  require 'kickstart.plugins.indent_line',
+  require 'kickstart.plugins.lint',
+  require 'kickstart.plugins.autopairs',
+  require 'kickstart.plugins.neo-tree',
+  require 'kickstart.plugins.gitsigns', -- gitsigns推奨キーマップを追加
 
-  -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
-  --    This is the easiest way to modularize your config.
+  -- 注意: 以下のimportは、`lua/custom/plugins/*.lua` から独自のプラグイン、設定などを自動的に追加できます
+  --    これが設定をモジュール化する最も簡単な方法です。
   --
-  --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
+  --  以下の行のコメントを外して、`lua/custom/plugins/*.lua` にプラグインを追加して始めましょう。
   -- { import = 'custom.plugins' },
   --
-  -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
-  -- Or use telescope!
-  -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
-  -- you can continue same window with `<space>sr` which resumes last telescope search
+  -- ロード、ソース、例の追加情報については `:help lazy.nvim-🔌-plugin-spec` を参照してください
+  -- またはtelescopeを使用してください！
+  -- ノーマルモードで `<space>sh` と入力してから `lazy.nvim-plugin` と書いてください
+  -- `<space>sr` で同じウィンドウを続けることができ、最後のtelescope検索を再開します
 }, {
   ui = {
-    -- If you are using a Nerd Font: set icons to an empty table which will use the
-    -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
+    -- Nerd Fontを使用している場合: iconsを空のテーブルに設定すると、
+    -- デフォルトのlazy.nvimで定義されたNerd Fontアイコンが使用されます。
+    -- そうでない場合は、unicodeアイコンテーブルを定義します
     icons = vim.g.have_nerd_font and {} or {
       cmd = '⌘',
       config = '🛠',
@@ -1012,5 +1680,8 @@ require('lazy').setup({
   },
 })
 
--- The line beneath this is called `modeline`. See `:help modeline`
+-- Load custom Terminal edit handler
+require 'custom.terminal_edit'
+
+-- この下の行は `modeline` と呼ばれています。`:help modeline` を参照してください
 -- vim: ts=2 sts=2 sw=2 et
